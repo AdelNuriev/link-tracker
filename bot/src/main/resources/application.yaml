@@ -3,11 +3,18 @@ server:
 
 spring:
   application:
-    name: bot
+    name: link-tracker
+  config:
+    import: optional:file:.env[.properties]
 
 app:
   telegram:
     url: https://api.telegram.org/bot
     token: ${TELEGRAM_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
     update-listener-sleep: 1s
-    debug: false
+    debug: true
+
+logging:
+  level:
+    backend.academy.linktracker.bot: DEBUG
+
