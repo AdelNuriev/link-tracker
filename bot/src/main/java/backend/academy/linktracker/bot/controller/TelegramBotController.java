@@ -36,7 +36,7 @@ public class TelegramBotController implements UpdatesListener {
 
             log.debug("Сообщение от @{}: {}", username, messageText);
 
-            String response = commandHandler.handleCommand(messageText);
+            String response = commandHandler.handleCommand(chatId, messageText);
             telegramBot.execute(new SendMessage(chatId, response));
         } catch (Exception e) {
             log.error("Ошибка при обработке сообщения: {}", e.getMessage(), e);
