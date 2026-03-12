@@ -20,28 +20,26 @@ public class ScrapperClient {
 
     private final RestClient restClient;
 
-    public List<ReturningLinkResponse> listLinks() {
-        log.info("Getting all links from Scrapper");
-
+    public List<ReturningLinkResponse> listLinks(Long chatId) {
         try {
-            List<ReturningLinkResponse> response = restClient
-                    .get()
-                    .uri("/links")
-                    .retrieve()
-                    .body(new ParameterizedTypeReference<List<ReturningLinkResponse>>() {});
+            List<ReturningLinkResponse> response = restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                    .path("/links")
+                    .queryParam("chatId", chatId)
+                    .build())
+                .retrieve()
+                .body(new ParameterizedTypeReference<List<ReturningLinkResponse>>() {});
 
             return response != null ? response : List.of();
         } catch (Exception e) {
-            log.error("Error getting links from Scrapper", e);
+            log.error("Error getting links from Scrapper for chat {}", chatId, e);
             return List.of();
         }
     }
 
     public ReturningLinkResponse trackLink(TrackLinkRequest request) {
-        log.info("Tracking link in Scrapper: {}", request.link());
-
-        return restClient
-                .post()
+        try {
+            return restClient.post()
                 .uri("/links")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
@@ -50,13 +48,15 @@ public class ScrapperClient {
                     throw new RuntimeException("Link already exists: " + request.link());
                 })
                 .body(ReturningLinkResponse.class);
+        } catch (Exception e) {
+            log.error("Failed to track link: {}", request.link(), e);
+            throw e;
+        }
     }
 
     public ReturningLinkResponse untrackLink(UntrackLinkRequest request) {
-        log.info("Untracking link in Scrapper: {}", request.link());
-
-        return restClient
-                .method(HttpMethod.DELETE)
+        try {
+            return restClient.method(HttpMethod.DELETE)
                 .uri("/links")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
@@ -65,5 +65,9 @@ public class ScrapperClient {
                     throw new RuntimeException("Link not found: " + request.link());
                 })
                 .body(ReturningLinkResponse.class);
+        } catch (Exception e) {
+            log.error("Failed to untrack link: {}", request.link(), e);
+            throw e;
+        }
     }
 }

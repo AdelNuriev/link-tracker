@@ -23,10 +23,6 @@ public class LinkRepository {
         links.remove(link);
     }
 
-    public void removeByUrl(String url) {
-        links.removeIf(link -> link.getUrl().equals(url));
-    }
-
     public List<Link> getLinks() {
         return links;
     }

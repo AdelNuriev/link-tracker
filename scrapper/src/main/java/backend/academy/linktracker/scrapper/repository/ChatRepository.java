@@ -27,7 +27,7 @@ public class ChatRepository {
         this.chats.remove(chat);
     }
 
-    public Optional<Chat> getChat(int id) {
+    public Optional<Chat> getChat(long id) {
         for (Chat chat : chats) {
             if (chat.getId() == id) {
                 return Optional.of(chat);

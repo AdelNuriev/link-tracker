@@ -10,7 +10,8 @@ public enum CommandType {
     TRACK("TRACK", "Отслеживание ссылки", "/track"),
     UNTRACK("UNTRACK", "Прекратить отслеживание ссылки", "/untrack"),
     LIST("LIST", "Список отслеживаемых ссылок", "/list"),
-    HELP("HELP", "Доступные комманды", "/help");
+    HELP("HELP", "Доступные комманды", "/help"),
+    CANCEL("CANCEL", "Отмена отслеживания", "/cancel");
 
     private final String commandName;
     private final String description;
