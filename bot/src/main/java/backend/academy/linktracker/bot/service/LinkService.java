@@ -21,7 +21,12 @@ public class LinkService {
         try {
             scrapperClient.trackLink(new TrackLinkRequest(chatId, url, tags));
         } catch (Exception e) {
-            log.error("Failed to track link: {} for chat {}", url, chatId, e);
+            log.atError()
+                .setMessage("Сбой в отслеживание ссылки в чате")
+                .addKeyValue("url", url)
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
             throw e;
         }
     }
@@ -30,7 +35,12 @@ public class LinkService {
         try {
             scrapperClient.untrackLink(new UntrackLinkRequest(chatId, url));
         } catch (Exception e) {
-            log.error("Failed to untrack link: {} for chat {}", url, chatId, e);
+            log.atError()
+                .setMessage("Сбой в прекращении отслеживания ссылки для чата")
+                .addKeyValue("url", url)
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
             throw e;
         }
     }
@@ -39,7 +49,11 @@ public class LinkService {
         try {
             return scrapperClient.listLinks(chatId);
         } catch (Exception e) {
-            log.error("Failed to get all links for chat {}", chatId, e);
+            log.atError()
+                .setMessage("Сбой в получении всех ссылок для чата")
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
             return List.of();
         }
     }
@@ -50,7 +64,12 @@ public class LinkService {
                 .filter(link -> link.tags() != null && link.tags().contains(tag))
                 .collect(Collectors.toList());
         } catch (Exception e) {
-            log.error("Failed to get links by tag: {} for chat {}", tag, chatId, e);
+            log.atError()
+                .setMessage("Сбой в получении всех ссылок по тегу для чата")
+                .addKeyValue("tag", tag)
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
             return List.of();
         }
     }

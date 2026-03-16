@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-public class BotClientConfig {
+public class BotClientConfiguration {
 
     @Bean
     public RestClient botRestClient(BotProperties properties) {

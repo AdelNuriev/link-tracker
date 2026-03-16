@@ -11,9 +11,33 @@ app:
   stackoverflow:
     key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
     access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    api-base-url: "https://api.stackexchange.com/2.3"
   github:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+    api-base-url: "https://api.github.com"
   scheduler:
     interval: 30_000
   bot:
     base-url: ${BOT_URL:https://localhost:8080/api}
+  validation:
+    github:
+      url-pattern: "^(https?://)?(www\\.)?github\\.com/[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+(/.*)?$"
+      example-url: "https://github.com/owner/repo"
+      owner-pattern: "^[a-zA-Z0-9_-]+$"
+      repository-pattern: "^[a-zA-Z0-9_.-]+$"
+      min-owner-length: 1
+      max-owner-length: 39
+      min-repository-length: 1
+      max-repository-length: 100
+    stackoverflow:
+      url-pattern: "^(https?://)?(www\\.)?(stackoverflow|stackexchange)\\.com/(questions|q)/(\\d+)(/.*)?$"
+      example-url: "https://stackoverflow.com/questions/1234"
+      min-question-id: 1
+      max-question-id: 10000000000
+    supported-domains:
+      - "github.com"
+      - "www.github.com"
+      - "stackoverflow.com"
+      - "www.stackoverflow.com"
+      - "stackexchange.com"
+      - "www.stackexchange.com"

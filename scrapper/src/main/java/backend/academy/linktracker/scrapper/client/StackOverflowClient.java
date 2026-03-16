@@ -31,15 +31,26 @@ public class StackOverflowClient {
                             .build(questionId))
                     .retrieve()
                     .onStatus(status -> status == HttpStatus.NOT_FOUND, (req, resp) -> {
-                        log.warn("StackOverflow question not found: {}", questionId);
+                        log.atError()
+                            .setMessage("Вопрос не найден")
+                            .addKeyValue("questionId", questionId)
+                            .log();
                     })
                     .onStatus(status -> status.is4xxClientError() && status != HttpStatus.NOT_FOUND, (req, resp) -> {
-                        log.error(
-                                "StackOverflow API client error for question {}: {}", questionId, resp.getStatusCode());
+                        log.atError()
+                            .setMessage("StackOverflow API на стороне клиента произошла ошибка" +
+                                " для вопроса со статусным кодом")
+                            .addKeyValue("questionId", questionId)
+                            .addKeyValue("status", resp.getStatusCode())
+                            .log();
                     })
                     .onStatus(HttpStatusCode::is5xxServerError, (req, resp) -> {
-                        log.error(
-                                "StackOverflow API server error for question {}: {}", questionId, resp.getStatusCode());
+                        log.atError()
+                            .setMessage("StackOverflow API на стороне сервера произошла ошибка" +
+                                " для вопроса со статусным кодом")
+                            .addKeyValue("questionId", questionId)
+                            .addKeyValue("status", resp.getStatusCode())
+                            .log();
                     })
                     .body(StackOverflowQuestionResponse.class);
 
@@ -47,11 +58,20 @@ public class StackOverflowClient {
                     && response.items() != null
                     && !response.items().isEmpty()) {
                 OffsetDateTime lastActivity = response.items().getFirst().lastActivityDate();
-                log.debug("Fetched last activity for question {}: {}", questionId, lastActivity);
+                log.atDebug()
+                    .setMessage("Получена последнее обновление вопроса. " +
+                        "Время зафиксировано")
+                    .addKeyValue("questionId", questionId)
+                    .addKeyValue("lastActivity", lastActivity)
+                    .log();
                 return Optional.ofNullable(lastActivity);
             }
         } catch (Exception e) {
-            log.error("Error fetching from StackOverflow for question {}", questionId, e);
+            log.atError()
+                .setMessage("Ошибка в получении обновления вопроса")
+                .addKeyValue("questionId", questionId)
+                .setCause(e)
+                .log();
         }
 
         return Optional.empty();
@@ -69,16 +89,21 @@ public class StackOverflowClient {
                             .build(questionId))
                     .retrieve()
                     .onStatus(status -> status == HttpStatus.NOT_FOUND, (req, resp) -> {
-                        throw new RuntimeException("NOT_FOUND");
+                        log.atError()
+                            .setMessage("Вопрос не найден со статусом")
+                            .addKeyValue("questionId", questionId)
+                            .addKeyValue("status", resp.getStatusCode())
+                            .log();
                     })
                     .toBodilessEntity();
 
             return true;
         } catch (RuntimeException e) {
-            if (e.getMessage().equals("NOT_FOUND")) {
-                return false;
-            }
-            log.error("Error checking StackOverflow question {}", questionId, e);
+            log.atError()
+                .setMessage("Ошибка в проверке вопроса StackOverflow")
+                .addKeyValue("questionId", questionId)
+                .setCause(e)
+                .log();
             return false;
         }
     }

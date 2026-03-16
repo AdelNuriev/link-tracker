@@ -21,16 +21,23 @@ public class BotClient {
                 .body(linkUpdate)
                 .retrieve()
                 .onStatus(HttpStatusCode::is4xxClientError, (req, resp) -> {
-                    log.error(
-                            "Client error sending update to Bot. Status: {}, Body: {}",
-                            resp.getStatusCode(),
-                            new String(resp.getBody().readAllBytes()));
+                    log.atError()
+                        .setMessage("Ошибка клиента в отправке Bot обновления со статусом и телом запроса")
+                        .addKeyValue("status", resp.getStatusCode())
+                        .addKeyValue("body", new String(resp.getBody().readAllBytes()))
+                        .log();
                 })
                 .onStatus(HttpStatusCode::is5xxServerError, (req, resp) -> {
-                    log.error("Server error sending update to Bot. Status: {}", resp.getStatusCode());
+                    log.atError()
+                        .setMessage("Ошибка сервера в отправке Bot обновения со статусом")
+                        .addKeyValue("status", resp.getStatusCode())
+                        .log();
                 })
                 .toBodilessEntity();
 
-        log.info("Update sent to Bot for link: {}", linkUpdate.url());
+        log.atInfo()
+            .setMessage("Обновление отправлено в Bot для ссылки")
+            .addKeyValue("url", linkUpdate.url())
+            .log();
     }
 }

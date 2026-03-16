@@ -6,6 +6,7 @@ import backend.academy.linktracker.scrapper.dto.service.UntrackLinkRequest;
 import backend.academy.linktracker.scrapper.exceptions.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exceptions.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exceptions.LinkNotFoundException;
+import backend.academy.linktracker.scrapper.exceptions.UnsupportedLinkException;
 import backend.academy.linktracker.scrapper.service.ChatService;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import jakarta.validation.Valid;
@@ -35,23 +36,34 @@ public class ScrapperController {
 
     @GetMapping("/links")
     public ResponseEntity<List<ReturningLinkResponse>> getLinks(@RequestParam Long chatId) {
-        log.info("Getting links for chat: {}", chatId);
+        log.atInfo()
+            .setMessage("Старт получения ссылок для чата с номером")
+            .addKeyValue("chatId", chatId)
+            .log();
 
         if (!chatService.chatExists(chatId)) {
-            throw new ChatNotFoundException("Chat not found: " + chatId);
+            throw new ChatNotFoundException(chatId.toString());
         }
 
         List<ReturningLinkResponse> links = linkService.listLinks(chatId);
-        log.info("Returning {} links for chat {}", links.size(), chatId);
+        log.atInfo()
+            .setMessage("Ссылки для чата с номером")
+            .addKeyValue("chatId", chatId)
+            .log("Было возвращено {} ссылок", links.size());
         return ResponseEntity.ok(links);
     }
 
     @PostMapping("/links")
     public ResponseEntity<ReturningLinkResponse> trackLink(@Valid @RequestBody TrackLinkRequest request) {
-        log.info("Adding link {} for chat {}", request.link(), request.chatId());
+        log.atInfo()
+            .setMessage("Старт отслеживания ссылки")
+            .addKeyValue("link", request.link())
+            .setMessage("Чат с номером")
+            .addKeyValue("chatId", request.chatId())
+            .log();
 
         if (!chatService.chatExists(request.chatId())) {
-            throw new ChatNotFoundException("Chat not found: " + request.chatId());
+            throw new ChatNotFoundException(request.chatId().toString());
         }
 
         ReturningLinkResponse response = linkService.trackLink(request);
@@ -60,10 +72,15 @@ public class ScrapperController {
 
     @DeleteMapping("/links")
     public ResponseEntity<ReturningLinkResponse> untrackLink(@Valid @RequestBody UntrackLinkRequest request) {
-        log.info("Removing link {} for chat {}", request.link(), request.chatId());
+        log.atInfo()
+            .setMessage("Старт прекращения отслеживания ссылки")
+            .addKeyValue("link", request.link())
+            .setMessage("Номер чата")
+            .addKeyValue("chatId", request.chatId())
+            .log();
 
         if (!chatService.chatExists(request.chatId())) {
-            throw new ChatNotFoundException("Chat not found: " + request.chatId());
+            throw new ChatNotFoundException(request.chatId().toString());
         }
 
         ReturningLinkResponse response = linkService.untrackLink(request);
@@ -72,7 +89,10 @@ public class ScrapperController {
 
     @PostMapping("/tg-chat/{id}")
     public ResponseEntity<Void> registerChat(@PathVariable Long id) {
-        log.info("Registering chat: {}", id);
+        log.atInfo()
+            .setMessage("Регистрация чата с номером")
+            .addKeyValue("chatId", id)
+            .log();
         chatService.register(id);
         return ResponseEntity.ok().build();
     }
@@ -80,31 +100,56 @@ public class ScrapperController {
     @DeleteMapping("/tg-chat/{id}")
     public ResponseEntity<Void> deleteChat(@PathVariable Long id) {
         log.info("Deleting chat: {}", id);
+        log.atInfo()
+            .setMessage("Удаление чата с номером")
+            .addKeyValue("chatId", id)
+            .log();
         chatService.delete(id);
         return ResponseEntity.ok().build();
     }
 
     @ExceptionHandler(ChatNotFoundException.class)
     public ResponseEntity<String> handleChatNotFound(ChatNotFoundException e) {
-        log.error("Chat not found", e);
+        log.atError()
+            .setMessage("Чат не найден")
+            .setCause(e)
+            .log();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
 
     @ExceptionHandler(LinkNotFoundException.class)
     public ResponseEntity<String> handleLinkNotFound(LinkNotFoundException e) {
-        log.error("Link not found", e);
+        log.atError()
+            .setMessage("Ссылка не найдена")
+            .setCause(e)
+            .log();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
 
     @ExceptionHandler(LinkAlreadyExistsException.class)
     public ResponseEntity<String> handleLinkAlreadyExists(LinkAlreadyExistsException e) {
-        log.error("Link already exists", e);
+        log.atError()
+            .setMessage("Ссылка уже существует")
+            .setCause(e)
+            .log();
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    }
+
+    @ExceptionHandler(UnsupportedLinkException.class)
+    public ResponseEntity<String> handleUnsupportedLink(UnsupportedLinkException e) {
+        log.atError()
+            .setMessage("Неподдерживаемая ссылка")
+            .setCause(e)
+            .log();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGenericException(Exception e) {
-        log.error("Unexpected error", e);
+        log.atError()
+            .setMessage("Неожиданная ошибка")
+            .setCause(e)
+            .log();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error");
     }
 }

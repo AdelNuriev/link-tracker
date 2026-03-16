@@ -4,6 +4,8 @@ import backend.academy.linktracker.bot.dto.ReturningLinkResponse;
 import backend.academy.linktracker.bot.dto.TrackLinkRequest;
 import backend.academy.linktracker.bot.dto.UntrackLinkRequest;
 import java.util.List;
+import backend.academy.linktracker.bot.exceptions.LinkAlreadyExistsException;
+import backend.academy.linktracker.bot.exceptions.LinkNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
@@ -32,7 +34,11 @@ public class ScrapperClient {
 
             return response != null ? response : List.of();
         } catch (Exception e) {
-            log.error("Error getting links from Scrapper for chat {}", chatId, e);
+            log.atError()
+                .setMessage("Ошибка в получении ссылки для чата от Scrapper")
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
             return List.of();
         }
     }
@@ -45,11 +51,15 @@ public class ScrapperClient {
                 .body(request)
                 .retrieve()
                 .onStatus(status -> status == HttpStatus.CONFLICT, (req, resp) -> {
-                    throw new RuntimeException("Link already exists: " + request.link());
+                    throw new LinkAlreadyExistsException(request.link());
                 })
                 .body(ReturningLinkResponse.class);
         } catch (Exception e) {
-            log.error("Failed to track link: {}", request.link(), e);
+            log.atError()
+                .setMessage("Сбой в комманде отслеживании ссылки от Scrapper" + request.link())
+                .addKeyValue("link", request.link())
+                .setCause(e)
+                .log();
             throw e;
         }
     }
@@ -62,11 +72,15 @@ public class ScrapperClient {
                 .body(request)
                 .retrieve()
                 .onStatus(status -> status == HttpStatus.NOT_FOUND, (req, resp) -> {
-                    throw new RuntimeException("Link not found: " + request.link());
+                    throw new LinkNotFoundException(request.link());
                 })
                 .body(ReturningLinkResponse.class);
         } catch (Exception e) {
-            log.error("Failed to untrack link: {}", request.link(), e);
+            log.atError()
+                .setMessage("Сбой в комманде прекращении отслеживания ссылки от Scrapper" + request.link())
+                .addKeyValue("link", request.link())
+                .setCause(e)
+                .log();
             throw e;
         }
     }

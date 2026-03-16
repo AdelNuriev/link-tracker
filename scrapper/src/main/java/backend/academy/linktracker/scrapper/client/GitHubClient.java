@@ -27,22 +27,49 @@ public class GitHubClient {
                     .header(HttpHeaders.ACCEPT, "application/vnd.github.v3+json")
                     .retrieve()
                     .onStatus(status -> status == HttpStatus.NOT_FOUND, (req, resp) -> {
-                        log.warn("GitHub repository not found: {}/{}", owner, repository);
+                        log.atWarn()
+                            .setMessage("GitHub репозиторий для пользователя не найден")
+                            .addKeyValue("repository", repository)
+                            .addKeyValue("owner", owner)
+                            .log();
                     })
                     .onStatus(status -> status.is4xxClientError() && status != HttpStatus.NOT_FOUND, (req, resp) -> {
-                        log.error("GitHub API client error for {}/{}: {}", owner, repository, resp.getStatusCode());
+                        log.atError()
+                            .setMessage("GitHub API на стороне клиента произошла ошибка" +
+                                " для владельца и репозитория со статусным кодом")
+                            .addKeyValue("repository", repository)
+                            .addKeyValue("owner", owner)
+                            .addKeyValue("status", resp.getStatusCode())
+                            .log();
                     })
                     .onStatus(HttpStatusCode::is5xxServerError, (req, resp) -> {
-                        log.error("GitHub API server error for {}/{}: {}", owner, repository, resp.getStatusCode());
+                        log.atError()
+                            .setMessage("GitHub API на стороне сервера произошла ошибка" +
+                                " для владельца и репозитория со статусным кодом")
+                            .addKeyValue("repository", repository)
+                            .addKeyValue("owner", owner)
+                            .addKeyValue("status", resp.getStatusCode())
+                            .log();
                     })
                     .body(GitHubRepositoryResponse.class);
 
             if (response != null && response.updatedAt() != null) {
-                log.debug("Fetched last update for {}/{}: {}", owner, repository, response.updatedAt());
+                log.atDebug()
+                    .setMessage("Получена последнее обновление репозитория со владельцом. " +
+                        "Время зафиксировано")
+                    .addKeyValue("repository", repository)
+                    .addKeyValue("owner", owner)
+                    .addKeyValue("updatedAt", response.updatedAt())
+                    .log();
                 return Optional.of(response.updatedAt());
             }
         } catch (Exception e) {
-            log.error("Error fetching from GitHub for {}/{}", owner, repository, e);
+            log.atError()
+                .setMessage("Ошибка в получении обновления по репозиторию со владельцом")
+                .addKeyValue("repository", repository)
+                .addKeyValue("owner", owner)
+                .setCause(e)
+                .log();
         }
 
         return Optional.empty();
@@ -51,23 +78,31 @@ public class GitHubClient {
     public boolean isRepositoryExist(String owner, String repository) {
         try {
             restClient
-                    .get()
-                    .uri("/repos/{owner}/{repo}", owner, repository)
-                    .header(HttpHeaders.AUTHORIZATION, "token " + properties.getToken())
-                    .header(HttpHeaders.ACCEPT, "application/vnd.github.v3+json")
-                    .retrieve()
-                    .onStatus(status -> status == HttpStatus.NOT_FOUND, (req, resp) -> {
-                        throw new RuntimeException("NOT_FOUND");
-                    })
-                    .toBodilessEntity();
+                .get()
+                .uri("/repos/{owner}/{repo}", owner, repository)
+                .header(HttpHeaders.AUTHORIZATION, "token " + properties.getToken())
+                .header(HttpHeaders.ACCEPT, "application/vnd.github.v3+json")
+                .retrieve()
+                .onStatus(status -> status == HttpStatus.NOT_FOUND, (req, resp) -> {
+                    log.atError()
+                        .setMessage("Репозиторий или владелец не найден")
+                        .addKeyValue("repository", repository)
+                        .addKeyValue("owner", owner)
+                        .addKeyValue("status", resp.getStatusCode())
+                        .log();
+                })
+                .toBodilessEntity();
 
             return true;
-        } catch (RuntimeException e) {
-            if (e.getMessage().equals("NOT_FOUND")) {
-                return false;
-            }
-            log.error("Error checking GitHub repository {}/{}", owner, repository, e);
+        } catch (Exception e) {
+            log.atError()
+                .setMessage("Ошибка в проверке GitHub репозитория")
+                .addKeyValue("repository", repository)
+                .addKeyValue("owner", owner)
+                .setCause(e)
+                .log();
             return false;
         }
     }
+
 }

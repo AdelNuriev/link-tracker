@@ -16,42 +16,48 @@ public class ChatService {
     private final ChatRepository chatRepository;
 
     public void register(Long chatId) {
-        log.info("Registering chat: {}", chatId);
+        log.atInfo()
+            .setMessage("Начало регистрации чата с номером")
+            .addKeyValue("chatId", chatId)
+            .log();
 
         if (chatExists(chatId)) {
-            log.debug("Chat {} already registered", chatId);
+            log.atDebug()
+                .setMessage("Чат с номером уже зарезервирован")
+                .addKeyValue("chatId", chatId)
+                .log();
             return;
         }
 
         Chat chat = new Chat();
         chat.setId(chatId);
-        chat.setTitle("Chat " + chatId);
+        chat.setTitle("Чат " + chatId);
         chat.setLinks(List.of());
 
         chatRepository.add(chat);
-        log.info("Chat {} registered successfully", chatId);
+        log.atInfo()
+            .setMessage("Чат с номером зарегистрирован успешно")
+            .addKeyValue("chatId", chatId)
+            .log();
     }
 
     public void delete(Long chatId) {
-        log.info("Deleting chat: {}", chatId);
+        log.atInfo()
+            .setMessage("Начало удаления чата с номером")
+            .addKeyValue("chatId", chatId)
+            .log();
 
         Chat chat = chatRepository.getChat(chatId)
-            .orElseThrow(() -> new ChatNotFoundException("Chat not found: " + chatId));
+            .orElseThrow(() -> new ChatNotFoundException(chatId.toString()));
 
         chatRepository.remove(chat);
-        log.info("Chat {} deleted successfully", chatId);
-    }
-
-    public Chat getChat(Long chatId) {
-        return chatRepository.getChat(chatId)
-            .orElseThrow(() -> new ChatNotFoundException("Chat not found: " + chatId));
+        log.atInfo()
+            .setMessage("Чат с номером удален успешно")
+            .addKeyValue("chatId", chatId)
+            .log();
     }
 
     public boolean chatExists(Long chatId) {
         return chatRepository.getChat(chatId).isPresent();
-    }
-
-    public List<Chat> getAllChats() {
-        return chatRepository.getChats();
     }
 }

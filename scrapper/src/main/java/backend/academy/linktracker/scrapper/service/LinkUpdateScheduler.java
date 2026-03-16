@@ -25,16 +25,19 @@ public class LinkUpdateScheduler {
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     public void checkForUpdates() {
-        log.info("Starting scheduled link check");
+        log.info("Начало постепенной проверки за ссылками");
 
         List<Link> allLinks = linkRepository.getLinks();
 
         if (allLinks.isEmpty()) {
-            log.debug("No links to check");
+            log.debug("Нет ссылок для проверок");
             return;
         }
 
-        log.info("Checking {} links for updates", allLinks.size());
+        log.atInfo()
+            .setMessage("На проверке есть ссылки")
+            .addKeyValue("count", allLinks.size())
+            .log();
         int updatedCount = 0;
 
         for (Link link : allLinks) {
@@ -42,15 +45,22 @@ public class LinkUpdateScheduler {
                 OffsetDateTime lastUpdate = linkChecker.checkForUpdates(link.getUrl());
 
                 if (lastUpdate == null) {
-                    log.debug("Could not fetch update time for link: {}", link.getUrl());
+                    log.atDebug()
+                        .setMessage("Не удалось найти последнее время обновления для ссылки")
+                        .addKeyValue("url", link.getUrl())
+                        .log();
                     continue;
                 }
 
                 link.setCheckedAt(OffsetDateTime.now());
 
                 if (link.getUpdatedAt() == null || lastUpdate.isAfter(link.getUpdatedAt())) {
-                    log.info("Update detected for link: {}. Old: {}, New: {}",
-                        link.getUrl(), link.getUpdatedAt(), lastUpdate);
+                    log.atInfo()
+                        .setMessage("Обновление обнаружено для ссылки")
+                        .addKeyValue("url", link.getUrl())
+                        .addKeyValue("updatedAt", link.getUpdatedAt())
+                        .addKeyValue("lastUpdate", lastUpdate)
+                        .log();
 
                     OffsetDateTime oldUpdateTime = link.getUpdatedAt();
                     link.setUpdatedAt(lastUpdate);
@@ -78,25 +88,42 @@ public class LinkUpdateScheduler {
 
                         try {
                             botClient.sendUpdate(update);
-                            log.info("Update notification sent to chat {} for link {}",
-                                chat.getId(), link.getUrl());
+                            log.atInfo()
+                                .setMessage("Уведомление об обновлении отправлено")
+                                .addKeyValue("url", link.getUrl())
+                                .addKeyValue("chatId", chat.getId())
+                                .log();
                         } catch (Exception e) {
-                            log.error("Failed to send update to chat {} for link {}",
-                                chat.getId(), link.getUrl(), e);
+                            log.atInfo()
+                                .setMessage("Сбой в отправке уведомления об обновлении")
+                                .addKeyValue("url", link.getUrl())
+                                .addKeyValue("chatId", chat.getId())
+                                .setCause(e)
+                                .log();
                         }
                     }
 
                     updatedCount++;
                 } else {
-                    log.debug("No updates for link: {}", link.getUrl());
+                    log.atDebug()
+                        .setMessage("Нет обновлений для ссылки")
+                        .addKeyValue("url", link.getUrl())
+                        .log();
                     linkRepository.update(link);
                 }
 
             } catch (Exception e) {
-                log.error("Error checking link: {}", link.getUrl(), e);
+                log.atError()
+                    .setMessage("Ошибка в проверки обновления ссылки")
+                    .addKeyValue("url", link.getUrl())
+                    .setCause(e)
+                    .log();
             }
         }
 
-        log.info("Finished scheduled link check. Detected {} updated links", updatedCount);
+        log.atInfo()
+            .setMessage("Поиск обновлений закончен. Всего обновлений")
+            .addKeyValue("count", updatedCount)
+            .log();
     }
 }

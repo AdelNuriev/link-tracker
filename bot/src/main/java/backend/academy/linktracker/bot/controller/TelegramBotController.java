@@ -34,12 +34,20 @@ public class TelegramBotController implements UpdatesListener {
             String messageText = update.message().text();
             String username = update.message().chat().username();
 
-            log.debug("Сообщение от @{}: {}", username, messageText);
+            log.atDebug()
+                .setMessage("Сообщение от клиента в формате @username")
+                .addKeyValue("username", "@" + username)
+                .addKeyValue("messageText", messageText)
+                .log();
 
             String response = commandHandler.handleCommand(chatId, messageText);
             telegramBot.execute(new SendMessage(chatId, response));
         } catch (Exception e) {
-            log.error("Ошибка при обработке сообщения: {}", e.getMessage(), e);
+            log.atError()
+                .setMessage("Ошибка при обработке сообщения")
+                .addKeyValue("errorMessage", e.getMessage())
+                .setCause(e)
+                .log();
         }
     }
 }

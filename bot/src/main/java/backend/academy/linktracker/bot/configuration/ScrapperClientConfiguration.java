@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-public class ScrapperClientConfig {
+public class ScrapperClientConfiguration {
 
     @Bean
     public RestClient scrapperRestClient(ScrapperProperties properties) {

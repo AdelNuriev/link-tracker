@@ -24,9 +24,15 @@ public class TelegramBotInitializer {
             BotCommand[] commands = CommandTypesUtil.fromTypeToBotCommand();
             telegramBot.execute(new SetMyCommands(commands));
             telegramBot.setUpdatesListener(botController);
-            log.info("Бот успешно инициализирован");
+            log.atInfo()
+                .setMessage("Бот успешно инициализирован")
+                .log();
         } catch (Exception e) {
-            log.error("Ошибка при инициализации бота: {}", e.getMessage(), e);
+            log.atError()
+                .setMessage("Ошибка при инициализации бота")
+                .addKeyValue("errorMessage", e.getMessage())
+                .setCause(e)
+                .log();
         }
     }
 }

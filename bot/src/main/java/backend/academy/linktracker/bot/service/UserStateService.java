@@ -26,7 +26,11 @@ public class UserStateService {
         UserSession userState = getState(chatId);
         userState.setState(state);
         userStates.put(chatId, userState);
-        log.info("User {} state changed to {}", chatId, state);
+        log.atInfo()
+            .setMessage("Пользователь с номером чата поменял состояние на")
+            .addKeyValue("chatId", chatId)
+            .addKeyValue("state", state)
+            .log();
     }
 
     public void setPendingLink(Long chatId, String link) {
@@ -40,7 +44,10 @@ public class UserStateService {
         userState.setState(BotState.NONE);
         userState.setPendingLink(null);
         userStates.put(chatId, userState);
-        log.info("User {} state reset", chatId);
+        log.atInfo()
+            .setMessage("Пользователь с номером чата резетнул состояние")
+            .addKeyValue("chatId", chatId)
+            .log();
     }
 
     public boolean isAwaitingInput(Long chatId) {

@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.client.GitHubClient;
 import backend.academy.linktracker.scrapper.client.StackOverflowClient;
+import backend.academy.linktracker.scrapper.model.ValidationResult;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -15,153 +16,105 @@ public class LinkCheckerService {
 
     private final GitHubClient gitHubClient;
     private final StackOverflowClient stackOverflowClient;
+    private final LinkValidationService validationService;
 
     public OffsetDateTime checkForUpdates(String url) {
-        log.info("Checking for updates: {}", url);
+        log.atInfo()
+            .setMessage("Проверка на обновления ссылки")
+            .addKeyValue("link", url)
+            .log();
 
-        if (isGitHubUrl(url)) {
-            String owner = extractGitHubOwner(url);
-            String repo = extractGitHubRepository(url);
+        ValidationResult validationResult = validationService.validateLink(url);
 
-            log.info("Extracted - owner: '{}', repo: '{}'", owner, repo);
+        if (!validationResult.isValid()) {
+            log.atWarn()
+                .setMessage("Сбой в валидации ссылки")
+                .addKeyValue("errorMessage", validationResult.getErrorMessage())
+                .log();
+            return null;
+        }
 
-            if (owner != null && repo != null && !owner.isEmpty() && !repo.isEmpty()) {
+        if (validationResult.isGitHub()) {
+            String owner = validationResult.getOwner();
+            String repo = validationResult.getRepository();
+
+            if (owner == null || repo == null) {
+                owner = validationService.extractGitHubOwner(url);
+                repo = validationService.extractGitHubRepository(url);
+            }
+
+            log.atInfo()
+                .setMessage("Получено из GitHub - ")
+                .addKeyValue("owner", owner)
+                .addKeyValue("repository", repo)
+                .log();
+
+            if (owner != null && repo != null) {
                 Optional<OffsetDateTime> lastUpdate = gitHubClient.fetchLastUpdate(owner, repo);
                 return lastUpdate.orElse(null);
             } else {
-                log.warn("Could not extract owner/repo from GitHub URL: {}", url);
+                log.atWarn()
+                    .setMessage("Не удалось вытащить владельца или репозитория из ссылки GitHub")
+                    .addKeyValue("link", url)
+                    .log();
                 return null;
             }
 
-        } else if (isStackOverflowUrl(url)) {
-            Long questionId = extractStackOverflowQuestionId(url);
+        } else if (validationResult.isStackOverflow()) {
+            Long questionId = validationResult.getQuestionId();
+
+            if (questionId == null) {
+                questionId = validationService.extractQuestionId(url);
+            }
 
             if (questionId != null) {
-                log.info("Extracted StackOverflow questionId: {}", questionId);
+                log.atInfo()
+                    .setMessage("Получено из StackOverflow - ")
+                    .addKeyValue("questionId", questionId)
+                    .log();
                 Optional<OffsetDateTime> lastUpdate = stackOverflowClient.fetchLastUpdate(questionId);
                 return lastUpdate.orElse(null);
             } else {
-                log.warn("Could not extract questionId from StackOverflow URL: {}", url);
+                log.atWarn()
+                    .setMessage("Не удалось вытащить владельца или репозитория из ссылки StackOverflow")
+                    .addKeyValue("link", url)
+                    .log();
                 return null;
             }
         } else {
-            log.warn("Unsupported URL type: {}", url);
+            log.atWarn()
+                .setMessage("Неподдерживаемая ссылка")
+                .addKeyValue("link", url)
+                .log();
         }
 
         return null;
     }
 
-    private boolean isGitHubUrl(String url) {
-        return url.startsWith("https://github.com/") || url.startsWith("http://github.com/");
-    }
+    public boolean validateLinkExists(String url) {
+        ValidationResult result = validationService.validateLink(url);
 
-    private boolean isStackOverflowUrl(String url) {
-        return url.startsWith("https://stackoverflow.com/") || url.startsWith("http://stackoverflow.com/");
-    }
-
-    private String extractGitHubOwner(String url) {
-        try {
-            url = url.replace(".git", "").replaceAll("/$", "");
-
-            String githubPrefix = "://github.com/";
-            int protocolIndex = url.indexOf(githubPrefix);
-            if (protocolIndex == -1) {
-                githubPrefix = "://www.github.com/";
-                protocolIndex = url.indexOf(githubPrefix);
-            }
-
-            if (protocolIndex == -1) {
-                log.warn("Could not find github.com in URL: {}", url);
-                return null;
-            }
-
-            int startIndex = protocolIndex + githubPrefix.length();
-
-            int endIndex = url.indexOf('/', startIndex);
-            if (endIndex == -1) {
-                endIndex = url.length();
-            }
-
-            String owner = url.substring(startIndex, endIndex);
-            log.debug("Extracted owner: '{}' from URL: {}", owner, url);
-            return owner;
-
-        } catch (Exception e) {
-            log.error("Error extracting GitHub owner from URL: {}", url, e);
-            return null;
+        if (!result.isValid()) {
+            return false;
         }
-    }
 
-    private String extractGitHubRepository(String url) {
-        try {
-            url = url.replace(".git", "").replaceAll("/$", "");
+        if (result.isGitHub()) {
+            String owner = result.getOwner() != null ? result.getOwner() : validationService.extractGitHubOwner(url);
+            String repository = result.getRepository() != null ? result.getRepository() : validationService.extractGitHubRepository(url);
 
-            String githubPrefix = "://github.com/";
-            int protocolIndex = url.indexOf(githubPrefix);
-            if (protocolIndex == -1) {
-                githubPrefix = "://www.github.com/";
-                protocolIndex = url.indexOf(githubPrefix);
+            if (owner != null && repository != null) {
+                return gitHubClient.isRepositoryExist(owner, repository);
             }
 
-            if (protocolIndex == -1) {
-                log.warn("Could not find github.com in URL: {}", url);
-                return null;
+        } else if (result.isStackOverflow()) {
+            Long questionId = result.getQuestionId() != null ?
+                result.getQuestionId() : validationService.extractQuestionId(url);
+
+            if (questionId != null) {
+                return stackOverflowClient.isQuestionExist(questionId);
             }
-
-            int startIndex = protocolIndex + githubPrefix.length();
-
-            int ownerEndIndex = url.indexOf('/', startIndex);
-            if (ownerEndIndex == -1) {
-                log.warn("No repository found in URL: {}", url);
-                return null;
-            }
-
-            int repoEndIndex = url.indexOf('/', ownerEndIndex + 1);
-            if (repoEndIndex == -1) {
-                repoEndIndex = url.length();
-            }
-
-            String repo = url.substring(ownerEndIndex + 1, repoEndIndex);
-            log.debug("Extracted repository: '{}' from URL: {}", repo, url);
-            return repo;
-
-        } catch (Exception e) {
-            log.error("Error extracting GitHub repository from URL: {}", url, e);
-            return null;
         }
-    }
 
-    private Long extractStackOverflowQuestionId(String url) {
-        try {
-            String marker = "/questions/";
-            if (!url.contains(marker)) {
-                marker = "/q/";
-            }
-
-            int start = url.indexOf(marker) + marker.length();
-            int end = url.indexOf("/", start);
-
-            String idStr;
-            if (end == -1) {
-                idStr = url.substring(start);
-            } else {
-                idStr = url.substring(start, end);
-            }
-
-            idStr = idStr.replaceAll("[^0-9].*$", "");
-
-            if (idStr.isEmpty()) {
-                log.warn("No question ID found in URL: {}", url);
-                return null;
-            }
-
-            Long questionId = Long.parseLong(idStr);
-            log.debug("Extracted questionId: {} from URL: {}", questionId, url);
-            return questionId;
-
-        } catch (Exception e) {
-            log.error("Error extracting StackOverflow question ID from URL: {}", url, e);
-            return null;
-        }
+        return false;
     }
 }

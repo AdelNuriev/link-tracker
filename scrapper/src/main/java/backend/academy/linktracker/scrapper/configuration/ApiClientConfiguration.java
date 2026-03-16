@@ -9,11 +9,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-public class ClientConfiguration {
+public class ApiClientConfiguration {
 
     @Bean
-    public RestClient gitHubRestClient() {
-        return RestClient.builder().baseUrl("https://api.github.com").build();
+    public RestClient gitHubRestClient(GithubProperties properties) {
+        return RestClient.builder().baseUrl(properties.getApiBaseUrl()).build();
     }
 
     @Bean
@@ -22,8 +22,8 @@ public class ClientConfiguration {
     }
 
     @Bean
-    public RestClient stackOverflowRestClient() {
-        return RestClient.builder().baseUrl("https://api.stackexchange.com/2.3").build();
+    public RestClient stackOverflowRestClient(GithubProperties properties) {
+        return RestClient.builder().baseUrl(properties.getApiBaseUrl()).build();
     }
 
     @Bean

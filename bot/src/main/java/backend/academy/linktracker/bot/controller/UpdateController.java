@@ -1,6 +1,8 @@
 package backend.academy.linktracker.bot.controller;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
+import backend.academy.linktracker.bot.model.ValidationResult;
+import backend.academy.linktracker.bot.validation.validator.ValidationService;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
 import lombok.RequiredArgsConstructor;
@@ -18,18 +20,35 @@ import org.springframework.web.bind.annotation.RestController;
 public class UpdateController {
 
     private final TelegramBot telegramBot;
+    private final ValidationService validationService;
 
     @PostMapping("/updates")
     public ResponseEntity<Void> sendUpdates(@RequestBody LinkUpdate update) {
-        log.info("Received update for link: {}", update.url());
+        log.atInfo()
+            .setMessage("Получено обновление по ссылке")
+            .addKeyValue("url", update.url())
+            .log();
+
+        ValidationResult validationResult = validationService.validateWithDetails(update);
+
+        if (validationResult.isInvalid()) {
+            return ResponseEntity.badRequest().build();
+        }
 
         try {
             String message = String.format("Обновление по ссылке %s\n\n%s", update.url(), update.description());
             telegramBot.execute(new SendMessage(Long.parseLong(update.chatId()), message));
-            log.info("Update sent to chat: {}", update.chatId());
+            log.atInfo()
+                .setMessage("Обновление отправлено в чат")
+                .addKeyValue("chatId", update.chatId())
+                .log();
             return ResponseEntity.ok().build();
         } catch (Exception e) {
-            log.error("Failed to send update to chat: {}", update.chatId(), e);
+            log.atError()
+                .setMessage("Сбой в отправке обновления в чат")
+                .addKeyValue("chatId", update.chatId())
+                .setCause(e)
+                .log();
             return ResponseEntity.internalServerError().build();
         }
     }
