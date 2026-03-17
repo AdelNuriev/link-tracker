@@ -269,9 +269,10 @@ public class TelegramBotCommandService {
             .log();
         userStateService.setState(chatId, BotState.AWAITING_LINK_FOR_TRACK);
 
-        return "Отправьте ссылку, которую хотите отслеживать:\n" +
-            "Например: https://github.com/username/repo или https://stackoverflow.com/questions/12345\n" +
-            "Или отправьте /cancel для отмены.";
+        return """
+            Отправьте ссылку, которую хотите отслеживать:
+            Например: https://github.com/username/repo или https://stackoverflow.com/questions/12345
+            Или отправьте /cancel для отмены.""";
     }
 
     private String handleUntrack(Long chatId, String message) {
