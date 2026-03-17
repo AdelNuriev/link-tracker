@@ -107,7 +107,11 @@ public class TelegramBotCommandService {
     }
 
     private String handleLinkInput(Long chatId, String link) {
-        log.debug("Processing link input from user {}: {}", chatId, link);
+        log.atDebug()
+            .setMessage("Обработка принятой ссылки от пользователя с номером чата")
+            .addKeyValue("link", link)
+            .addKeyValue("chatId", chatId)
+            .log();
 
         String normalizedLink = urlFormatter.normalize(link);
 
@@ -115,7 +119,14 @@ public class TelegramBotCommandService {
         ValidationResult validationResult = validationService.validateWithDetails(validationRequest);
 
         if (validationResult.isInvalid()) {
-            log.warn("Invalid link from user {}: {} - {}", chatId, link, validationResult.getMessage());
+            log.atWarn()
+                .setMessage("Невалидная ссылка")
+                .addKeyValue("link", link)
+                .setMessage("От пользователя с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setMessage("Выполнено с результатом")
+                .addKeyValue("validationResult", validationResult.getMessage())
+                .log();
             return "Некорректная ссылка. Пожалуйста, отправьте валидный URL или /cancel для отмены.";
         }
 
@@ -124,7 +135,12 @@ public class TelegramBotCommandService {
             .anyMatch(l -> l.url().equals(normalizedLink));
 
         if (alreadyTracked) {
-            log.info("User {} tried to track already existing link: {}", chatId, normalizedLink);
+            log.atInfo()
+                .setMessage("Пользователь с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setMessage("Попытался отследить уже существуюющую ссылку")
+                .addKeyValue("link", normalizedLink)
+                .log();
             userStateService.resetState(chatId);
             return "Ссылка уже отслеживается: " + normalizedLink;
         }
@@ -132,7 +148,12 @@ public class TelegramBotCommandService {
         userStateService.setPendingLink(chatId, normalizedLink);
         userStateService.setState(chatId, BotState.AWAITING_TAGS_FOR_TRACK);
 
-        log.debug("User {} started tracking link: {}", chatId, normalizedLink);
+        log.atDebug()
+            .setMessage("Пользователь с номером чата")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Начал отслеживать ссылку")
+            .addKeyValue("link", normalizedLink)
+            .log();
 
         return "Ссылка принята: " + normalizedLink + "\n" +
             "Теперь введите теги через запятую (или отправьте /skip, чтобы пропустить):\n" +
@@ -141,8 +162,14 @@ public class TelegramBotCommandService {
 
     private String handleTagsInput(Long chatId, String tagsInput) {
         String link = userStateService.getState(chatId).getPendingLink();
-        log.debug("Processing tags input from user {} for link {}: {}", chatId, link, tagsInput);
-
+        log.atDebug()
+            .setMessage("Обработка тегов от пользователя с номером чата")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Для ссылки")
+            .addKeyValue("link", link)
+            .setMessage("Следующих тегов")
+            .addKeyValue("tagsInput", tagsInput)
+            .log();
         List<String> tags = tagsFormatter.parse(tagsInput);
 
         try {
@@ -153,29 +180,54 @@ public class TelegramBotCommandService {
             String tagsStr = tagsFormatter.format(tags);
             userStateService.resetState(chatId);
 
-            log.info("User {} successfully added link: {} with tags: {}", chatId, link, tags);
+            log.atInfo()
+                .setMessage("Пользователь с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setMessage("Для ссылки")
+                .addKeyValue("link", link)
+                .setMessage("Успешно добавил следующие теги")
+                .addKeyValue("tags",  tags)
+                .log();
             return "Ссылка успешно добавлена для отслеживания: " + link + " (" + tagsStr + ")";
 
         } catch (ValidationException e) {
-            log.warn("Tag validation failed for user {}: {}", chatId, e.getMessage());
+            log.atWarn()
+                .setMessage("Не пройдена валидация тегов для пользователя с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
             return "Ошибка валидации тегов: " + e.getMessage() +
                 "\nТеги должны содержать только буквы, цифры и символы _-";
         } catch (Exception e) {
-            log.error("Failed to track link: {} for user {}", link, chatId, e);
+            log.atError()
+                .setMessage("Сбой в отслеживании ссылки")
+                .addKeyValue("link", link)
+                .setMessage("Для пользователя с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
             userStateService.resetState(chatId);
             return "Ошибка при добавлении ссылки. Попробуйте позже.";
         }
     }
 
     private String handleStart(Long chatId, String message) {
-        log.info("User {} started bot", chatId);
+        log.atInfo()
+            .setMessage("Пользователь с номером чата")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Зашел в бот")
+            .log();
         userStateService.resetState(chatId);
         return "Добро пожаловать! Я бот для отслеживания ссылок.\n" +
             "Используйте /track для добавления новой ссылки или /help для списка команд.";
     }
 
     private String handleHelp(Long chatId, String message) {
-        log.debug("User {} requested help", chatId);
+        log.atDebug()
+            .setMessage("Пользователь с номером чата")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Попросил о помощи")
+            .log();
 
         StringBuilder sb = new StringBuilder("Доступные команды:\n");
         for (CommandType type : CommandType.values()) {
@@ -193,16 +245,28 @@ public class TelegramBotCommandService {
 
     private String handleCancel(Long chatId, String message) {
         if (userStateService.isAwaitingInput(chatId)) {
-            log.info("User {} cancelled active operation", chatId);
+            log.atInfo()
+                .setMessage("Пользователь с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setMessage("Остановил операцию")
+                .log();
             userStateService.resetState(chatId);
             return "Операция отменена.";
         }
-        log.debug("User {} tried to cancel but no active operation", chatId);
+        log.atDebug()
+            .setMessage("Пользователь с номером чата")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Попытался отменить не активную операцию")
+            .log();
         return "Нет активной операции для отмены.";
     }
 
     private String handleTrack(Long chatId, String message) {
-        log.info("User {} started track command", chatId);
+        log.atInfo()
+            .setMessage("Пользователь с номером чата")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Нажал на отслеживание ссылки")
+            .log();
         userStateService.setState(chatId, BotState.AWAITING_LINK_FOR_TRACK);
 
         return "Отправьте ссылку, которую хотите отслеживать:\n" +
@@ -211,7 +275,12 @@ public class TelegramBotCommandService {
     }
 
     private String handleUntrack(Long chatId, String message) {
-        log.debug("User {} executed untrack command with message: {}", chatId, message);
+        log.atDebug()
+            .setMessage("Пользователь с номером чата")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Начал прекращение отслеживания ссылки с сообщением")
+            .addKeyValue("message", message)
+            .log();
 
         String[] parts = message.split("\\s+", 2);
         if (parts.length < 2) {
@@ -225,27 +294,53 @@ public class TelegramBotCommandService {
             ValidationResult validationResult = validationService.validateWithDetails(request);
 
             if (validationResult.isInvalid()) {
-                log.warn("Invalid untrack request from user {}: {}", chatId, validationResult.getMessage());
+                log.atWarn()
+                    .setMessage("Невалидный запрос на прекращение отслеживания ссылки от пользователя с номером чата")
+                    .addKeyValue("chatId", chatId)
+                    .setMessage("С сообщением")
+                    .addKeyValue("message", validationResult.getMessage())
+                    .log();
                 return "Некорректная ссылка: " + validationResult.getMessage();
             }
 
             linkService.untrackLink(chatId, url);
-            log.info("User {} successfully untracked link: {}", chatId, url);
+            log.atInfo()
+                .setMessage("Пользователь с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setMessage("Успешно прекратил отслеживание ссылки")
+                .addKeyValue("link", url)
+                .log();
             return "Ссылка удалена: " + url;
 
         } catch (Exception e) {
             String errorMessage = e.getMessage();
             if (errorMessage != null && errorMessage.contains("not found")) {
-                log.debug("User {} tried to untrack non-existent link: {}", chatId, url);
+                log.atDebug()
+                    .setMessage("Пользователь с номером чата")
+                    .addKeyValue("chatId", chatId)
+                    .setMessage("Пытался прекратить отслеживанием не существующей ссылки")
+                    .addKeyValue("link", url)
+                    .log();
                 return "Эта ссылка не отслеживается: " + url;
             }
-            log.error("Failed to untrack link: {} for user {}", url, chatId, e);
+            log.atError()
+                .setMessage("Сбой в отслеживании ссылки")
+                .addKeyValue("link", url)
+                .setMessage("Пользователь с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
             return "Ошибка при удалении ссылки. Попробуйте позже.";
         }
     }
 
     private String handleList(Long chatId, String message) {
-        log.debug("User {} requested link list with message: {}", chatId, message);
+        log.atDebug()
+            .setMessage("Пользователь с номером чата")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Запросил список отслеживаемых ссылок с сообщением")
+            .addKeyValue("message", message)
+            .log();
 
         String[] parts = message.split("\\s+", 2);
         String tag = parts.length > 1 ? parts[1].trim() : null;
@@ -254,24 +349,44 @@ public class TelegramBotCommandService {
         if (tag != null && !tag.isEmpty()) {
             links = linkService.getLinksByTag(chatId, tag);
             if (links.isEmpty()) {
-                log.debug("No links found for user {} with tag: {}", chatId, tag);
+                log.atDebug()
+                    .setMessage("Не найдено сслыок для пользователя с номером чата")
+                    .addKeyValue("chatId", chatId)
+                    .setMessage("С тегами")
+                    .addKeyValue("tag", tag)
+                    .log();
                 return "Нет отслеживаемых ссылок с тегом \"" + tag + "\".";
             }
-            log.debug("Found {} links for user {} with tag: {}", links.size(), chatId, tag);
+            log.atDebug()
+                .setMessage("Найдено ссылки")
+                .addKeyValue("count", links.size())
+                .setMessage("Для пользователя с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setMessage("С тегом")
+                .addKeyValue("tag", tag)
+                .log();
         } else {
             links = linkService.getAllLinks(chatId);
             if (links.isEmpty()) {
-                log.debug("No links found for user {}", chatId);
+                log.atDebug()
+                    .setMessage("Нет ссылок для пользователя с номером чата")
+                    .addKeyValue("chatId", chatId)
+                    .log();
                 return "Список отслеживаемых ссылок пуст.";
             }
-            log.debug("Found {} links for user {}", links.size(), chatId);
+            log.atDebug()
+                .setMessage("Найдено ссылок")
+                .addKeyValue("count", links.size())
+                .setMessage("Для пользователя с номером чата")
+                .addKeyValue("chatId", chatId)
+                .log();
         }
 
         List<ReturningLinkResponse> validLinks = links.stream()
             .filter(link -> link.url() != null)
             .toList();
 
-        StringBuilder response = new StringBuilder("📋 Отслеживаемые ссылки:\n");
+        StringBuilder response = new StringBuilder("Отслеживаемые ссылки:\n");
         for (int i = 0; i < validLinks.size(); i++) {
             ReturningLinkResponse link = validLinks.get(i);
             response.append(i + 1).append(". ").append(link.url());
@@ -281,7 +396,12 @@ public class TelegramBotCommandService {
             response.append("\n");
         }
 
-        log.debug("Prepared list response for user {} with {} links", chatId, validLinks.size());
+        log.atDebug()
+            .setMessage("Подготовлены ссылки")
+            .addKeyValue("count", validLinks.size())
+            .setMessage("Для пользователя с номером чата")
+            .addKeyValue("chatId", chatId)
+            .log();
         return response.toString();
     }
 }
