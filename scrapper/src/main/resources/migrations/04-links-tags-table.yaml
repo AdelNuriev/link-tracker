@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 04-create-links-tags-table
+      author: adel
+      changes:
+        - createTable:
+            tableName: links_tags
+            columns:
+              - column:
+                  name: link_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tag
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+
+        - addPrimaryKey:
+            tableName: links_tags
+            columnNames: link_id, tag
+            constraintName: links_tags_link_id_tag
+
+        - addForeignKeyConstraint:
+            constraintName: links_tags_link_id
+            baseTableName: links_tags
+            baseColumnNames: link_id
+            referencedTableName: links
+            referencedColumnNames: id
+            onDelete: CASCADE

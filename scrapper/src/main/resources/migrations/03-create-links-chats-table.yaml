@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 03-create-links-chats-table
+      author: adel
+      changes:
+        - createTable:
+            tableName: links_chats
+            columns:
+              - column:
+                  name: chat_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: link_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addPrimaryKey:
+            tableName: links_chats
+            columnNames: chat_id, link_id
+            constraintName: links_chats_chat_id_link_id
+
+        - addForeignKeyConstraint:
+            constraintName: links_chats_chat_id
+            baseTableName: links_chats
+            baseColumnNames: chat_id
+            referencedTableName: chats
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            constraintName: links_chats_link_id
+            baseTableName: links_chats
+            baseColumnNames: link_id
+            referencedTableName: links
+            referencedColumnNames: id
+            onDelete: CASCADE

@@ -2,7 +2,7 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.exceptions.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Chat;
-import backend.academy.linktracker.scrapper.repository.ChatRepository;
+import backend.academy.linktracker.scrapper.repository.orm.ChatRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +34,7 @@ public class ChatService {
         chat.setTitle("Чат " + chatId);
         chat.setLinks(List.of());
 
-        chatRepository.add(chat);
+        chatRepository.save(chat);
         log.atInfo()
             .setMessage("Чат с номером зарегистрирован успешно")
             .addKeyValue("chatId", chatId)
@@ -47,10 +47,10 @@ public class ChatService {
             .addKeyValue("chatId", chatId)
             .log();
 
-        Chat chat = chatRepository.getChat(chatId)
+        Chat chat = chatRepository.findById(chatId)
             .orElseThrow(() -> new ChatNotFoundException(chatId.toString()));
 
-        chatRepository.remove(chat);
+        chatRepository.delete(chat);
         log.atInfo()
             .setMessage("Чат с номером удален успешно")
             .addKeyValue("chatId", chatId)
@@ -58,6 +58,6 @@ public class ChatService {
     }
 
     public boolean chatExists(Long chatId) {
-        return chatRepository.getChat(chatId).isPresent();
+        return chatRepository.findById(chatId).isPresent();
     }
 }

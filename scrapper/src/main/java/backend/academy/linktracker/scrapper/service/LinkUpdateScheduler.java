@@ -4,8 +4,8 @@ import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.dto.LinkUpdate;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.model.Link;
-import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.LinkRepository;
+import backend.academy.linktracker.scrapper.repository.orm.ChatRepository;
+import backend.academy.linktracker.scrapper.repository.orm.LinkRepository;
 import java.time.OffsetDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class LinkUpdateScheduler {
     public void checkForUpdates() {
         log.info("Начало постепенной проверки за ссылками");
 
-        List<Link> allLinks = linkRepository.getLinks();
+        List<Link> allLinks = linkRepository.findAll();
 
         if (allLinks.isEmpty()) {
             log.debug("Нет ссылок для проверок");
@@ -64,9 +64,9 @@ public class LinkUpdateScheduler {
 
                     OffsetDateTime oldUpdateTime = link.getUpdatedAt();
                     link.setUpdatedAt(lastUpdate);
-                    linkRepository.update(link);
+                    linkRepository.save(link);
 
-                    List<Chat> subscribedChats = chatRepository.getChats().stream()
+                    List<Chat> subscribedChats = chatRepository.findAll().stream()
                         .filter(chat -> chat.getLinks().stream()
                             .anyMatch(l -> l.getUrl().equals(link.getUrl())))
                         .toList();
@@ -109,7 +109,7 @@ public class LinkUpdateScheduler {
                         .setMessage("Нет обновлений для ссылки")
                         .addKeyValue("url", link.getUrl())
                         .log();
-                    linkRepository.update(link);
+                    linkRepository.save(link);
                 }
 
             } catch (Exception e) {
