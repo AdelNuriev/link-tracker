@@ -10,7 +10,15 @@ public class UrlFormatter {
     public String format(String url) {
         try {
             URL parsedUrl = new URL(url);
-            return parsedUrl.getProtocol() + "://" + parsedUrl.getHost() + parsedUrl.getPath();
+            String protocol = parsedUrl.getProtocol();
+            String host = parsedUrl.getHost();
+            int port = parsedUrl.getPort();
+            String path = parsedUrl.getPath();
+
+            if (port != -1) {
+                return protocol + "://" + host + ":" + port + path;
+            }
+            return protocol + "://" + host + path;
         } catch (MalformedURLException e) {
             return url;
         }

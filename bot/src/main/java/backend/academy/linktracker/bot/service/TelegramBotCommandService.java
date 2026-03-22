@@ -1,5 +1,7 @@
+// TelegramBotCommandService.java - с /skip как отдельной командой
 package backend.academy.linktracker.bot.service;
 
+import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.ReturningLinkResponse;
 import backend.academy.linktracker.bot.dto.TrackLinkRequest;
 import backend.academy.linktracker.bot.dto.UntrackLinkRequest;
@@ -9,7 +11,6 @@ import backend.academy.linktracker.bot.model.BotState;
 import backend.academy.linktracker.bot.model.CommandType;
 import backend.academy.linktracker.bot.model.UserSession;
 import backend.academy.linktracker.bot.model.ValidationResult;
-import backend.academy.linktracker.bot.validation.validator.ValidationService;
 import jakarta.validation.ValidationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,25 +27,29 @@ public class TelegramBotCommandService {
     private final ValidationService validationService;
     private final TagFormatter tagsFormatter;
     private final UrlFormatter urlFormatter;
+    private final ScrapperClient scrapperClient;
     private final Map<String, BiFunction<Long, String, String>> commandHandlers;
 
     public TelegramBotCommandService(LinkService linkService,
                                      UserStateService userStateService,
                                      ValidationService validationService,
                                      TagFormatter tagsFormatter,
-                                     UrlFormatter urlFormatter) {
+                                     UrlFormatter urlFormatter,
+                                     ScrapperClient scrapperClient) {
         this.linkService = linkService;
         this.userStateService = userStateService;
         this.validationService = validationService;
         this.tagsFormatter = tagsFormatter;
         this.urlFormatter = urlFormatter;
+        this.scrapperClient = scrapperClient;
         this.commandHandlers = Map.of(
             CommandType.START.getCommandSyntax(), this::handleStart,
             CommandType.HELP.getCommandSyntax(), this::handleHelp,
             CommandType.TRACK.getCommandSyntax(), this::handleTrack,
             CommandType.UNTRACK.getCommandSyntax(), this::handleUntrack,
             CommandType.LIST.getCommandSyntax(), this::handleList,
-            CommandType.CANCEL.getCommandSyntax(), this::handleCancel
+            CommandType.CANCEL.getCommandSyntax(), this::handleCancel,
+            CommandType.SKIP.getCommandSyntax(), this::handleSkip
         );
     }
 
@@ -162,6 +167,41 @@ public class TelegramBotCommandService {
 
     private String handleTagsInput(Long chatId, String tagsInput) {
         String link = userStateService.getState(chatId).getPendingLink();
+
+        if (tagsInput.equalsIgnoreCase("/skip")) {
+            log.atDebug()
+                .setMessage("Пользователь с номером чата пропустил добавление тегов")
+                .addKeyValue("chatId", chatId)
+                .setMessage("Для ссылок")
+                .addKeyValue("link", link)
+                .log();
+
+            try {
+                TrackLinkRequest request = new TrackLinkRequest(chatId, link, List.of());
+                validationService.validateAndThrow(request);
+                linkService.trackLink(chatId, link, List.of());
+                userStateService.resetState(chatId);
+
+                log.atInfo()
+                    .setMessage("Пользователь с номером чата")
+                    .addKeyValue("chatId", chatId)
+                    .setMessage("Успешно добавил ссылку без тега")
+                    .addKeyValue("link", link)
+                    .log();
+                return "Ссылка успешно добавлена для отслеживания: " + link + " (без тегов)";
+            } catch (Exception e) {
+                log.atError()
+                    .setMessage("Сбой в отслеживании ссылки")
+                    .addKeyValue("link", link)
+                    .setMessage("Для пользователя с номером чата")
+                    .addKeyValue("chatId", chatId)
+                    .setCause(e)
+                    .log();
+                userStateService.resetState(chatId);
+                return "Ошибка при добавлении ссылки. Попробуйте позже.";
+            }
+        }
+
         log.atDebug()
             .setMessage("Обработка тегов от пользователя с номером чата")
             .addKeyValue("chatId", chatId)
@@ -197,10 +237,58 @@ public class TelegramBotCommandService {
                 .setCause(e)
                 .log();
             return "Ошибка валидации тегов: " + e.getMessage() +
-                "\nТеги должны содержать только буквы, цифры и символы _-";
+                "\nТеги должны содержать только буквы, цифры и символы _-\n" +
+                "Или отправьте /skip, чтобы пропустить добавление тегов";
         } catch (Exception e) {
             log.atError()
                 .setMessage("Сбой в отслеживании ссылки")
+                .addKeyValue("link", link)
+                .setMessage("Для пользователя с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
+            userStateService.resetState(chatId);
+            return "Ошибка при добавлении ссылки. Попробуйте позже.";
+        }
+    }
+
+    private String handleSkip(Long chatId, String message) {
+        UserSession state = userStateService.getState(chatId);
+
+        if (state.getState() != BotState.AWAITING_TAGS_FOR_TRACK) {
+            log.atDebug()
+                .setMessage("Пользователь с номером чата попытался пропустить теги вне режима ожидания")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("currentState", state.getState())
+                .log();
+            return "Команда /skip доступна только при добавлении тегов после отправки ссылки.\n" +
+                "Используйте /track для добавления новой ссылки.";
+        }
+
+        String link = state.getPendingLink();
+        log.atDebug()
+            .setMessage("Пользователь с номером чата пропустил добавление тегов")
+            .addKeyValue("chatId", chatId)
+            .setMessage("Для ссылки")
+            .addKeyValue("link", link)
+            .log();
+
+        try {
+            TrackLinkRequest request = new TrackLinkRequest(chatId, link, List.of());
+            validationService.validateAndThrow(request);
+            linkService.trackLink(chatId, link, List.of());
+            userStateService.resetState(chatId);
+
+            log.atInfo()
+                .setMessage("Пользователь с номером чата")
+                .addKeyValue("chatId", chatId)
+                .setMessage("Успешно добавил ссылку без тегов")
+                .addKeyValue("link", link)
+                .log();
+            return "Ссылка успешно добавлена для отслеживания: " + link + " (без тегов)";
+        } catch (Exception e) {
+            log.atError()
+                .setMessage("Сбой в отслеживании ссылки при пропуске тегов")
                 .addKeyValue("link", link)
                 .setMessage("Для пользователя с номером чата")
                 .addKeyValue("chatId", chatId)
@@ -217,6 +305,9 @@ public class TelegramBotCommandService {
             .addKeyValue("chatId", chatId)
             .setMessage("Зашел в бот")
             .log();
+
+        scrapperClient.registerChat(chatId);
+
         userStateService.resetState(chatId);
         return "Добро пожаловать! Я бот для отслеживания ссылок.\n" +
             "Используйте /track для добавления новой ссылки или /help для списка команд.";
@@ -233,12 +324,12 @@ public class TelegramBotCommandService {
         for (CommandType type : CommandType.values()) {
             sb.append("• ").append(type.getCommandSyntax()).append(" - ").append(type.getDescription()).append("\n");
         }
-        sb.append("• /cancel - отменить текущую операцию\n\n");
-        sb.append("Как работать с ботом:\n");
+        sb.append("\nКак работать с ботом:\n");
         sb.append("1. /track - начать добавление ссылки (в диалоговом режиме)\n");
         sb.append("2. /untrack <ссылка> - удалить ссылку\n");
         sb.append("3. /list [тег] - показать все ссылки или отфильтрованные по тегу\n");
-        sb.append("4. /cancel - отменить добавление ссылки");
+        sb.append("4. /skip - пропустить добавление тегов при добавлении ссылки\n");
+        sb.append("5. /cancel - отменить добавление ссылки");
 
         return sb.toString();
     }

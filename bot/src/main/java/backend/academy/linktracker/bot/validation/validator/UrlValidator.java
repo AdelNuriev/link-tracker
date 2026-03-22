@@ -28,6 +28,11 @@ public class UrlValidator implements ConstraintValidator<ValidUrl, String> {
             URL parsedUrl = new URL(url);
             parsedUrl.toURI();
 
+            String protocol = parsedUrl.getProtocol();
+            if (!protocol.equals("http") && !protocol.equals("https")) {
+                return false;
+            }
+
             String host = parsedUrl.getHost();
             if (host == null || host.isEmpty()) {
                 return false;

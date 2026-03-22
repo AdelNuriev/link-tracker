@@ -1,4 +1,4 @@
-package backend.academy.linktracker.bot.validation.validator;
+package backend.academy.linktracker.bot.service;
 
 import backend.academy.linktracker.bot.model.ValidationResult;
 import jakarta.validation.ValidationException;

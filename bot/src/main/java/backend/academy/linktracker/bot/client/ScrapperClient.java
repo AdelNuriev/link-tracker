@@ -22,7 +22,23 @@ public class ScrapperClient {
 
     private final RestClient restClient;
 
+    public void registerChat(Long chatId) {
+        try {
+            restClient.post()
+                .uri("/tg-chat/{id}", chatId)
+                .retrieve()
+                .toBodilessEntity();
+        } catch (Exception e) {
+            log.atWarn()
+                .setMessage("Ошибка регистрации чата")
+                .addKeyValue("chatId", chatId)
+                .setCause(e)
+                .log();
+        }
+    }
+
     public List<ReturningLinkResponse> listLinks(Long chatId) {
+        registerChat(chatId);
         try {
             List<ReturningLinkResponse> response = restClient.get()
                 .uri(uriBuilder -> uriBuilder
@@ -44,6 +60,7 @@ public class ScrapperClient {
     }
 
     public ReturningLinkResponse trackLink(TrackLinkRequest request) {
+        registerChat(request.chatId());
         try {
             return restClient.post()
                 .uri("/links")
@@ -65,6 +82,7 @@ public class ScrapperClient {
     }
 
     public ReturningLinkResponse untrackLink(UntrackLinkRequest request) {
+        registerChat(request.chatId());
         try {
             return restClient.method(HttpMethod.DELETE)
                 .uri("/links")

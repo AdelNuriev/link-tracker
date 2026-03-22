@@ -2,7 +2,7 @@ package backend.academy.linktracker.bot.controller;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
 import backend.academy.linktracker.bot.model.ValidationResult;
-import backend.academy.linktracker.bot.validation.validator.ValidationService;
+import backend.academy.linktracker.bot.service.ValidationService;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
 import lombok.RequiredArgsConstructor;
