@@ -38,7 +38,7 @@ public class UrlValidator implements ConstraintValidator<ValidUrl, String> {
                 return false;
             }
 
-            if (!allowLocalhost && (host.equals("localhost") || host.equals("127.0.0.1"))) {
+            if (!allowLocalhost) {
                 return false;
             }
 

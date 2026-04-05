@@ -3,9 +3,9 @@ package backend.academy.linktracker.bot.client;
 import backend.academy.linktracker.bot.dto.ReturningLinkResponse;
 import backend.academy.linktracker.bot.dto.TrackLinkRequest;
 import backend.academy.linktracker.bot.dto.UntrackLinkRequest;
-import java.util.List;
 import backend.academy.linktracker.bot.exceptions.LinkAlreadyExistsException;
 import backend.academy.linktracker.bot.exceptions.LinkNotFoundException;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.ParameterizedTypeReference;
@@ -24,10 +24,7 @@ public class ScrapperClient {
 
     public void registerChat(Long chatId) {
         try {
-            restClient.post()
-                .uri("/tg-chat/{id}", chatId)
-                .retrieve()
-                .toBodilessEntity();
+            restClient.post().uri("/tg-chat/{id}", chatId).retrieve().toBodilessEntity();
         } catch (Exception e) {
             log.atWarn()
                 .setMessage("Ошибка регистрации чата")
@@ -38,9 +35,9 @@ public class ScrapperClient {
     }
 
     public List<ReturningLinkResponse> listLinks(Long chatId) {
-        registerChat(chatId);
         try {
-            List<ReturningLinkResponse> response = restClient.get()
+            List<ReturningLinkResponse> response = restClient
+                .get()
                 .uri(uriBuilder -> uriBuilder
                     .path("/links")
                     .queryParam("chatId", chatId)
@@ -60,9 +57,9 @@ public class ScrapperClient {
     }
 
     public ReturningLinkResponse trackLink(TrackLinkRequest request) {
-        registerChat(request.chatId());
         try {
-            return restClient.post()
+            return restClient
+                .post()
                 .uri("/links")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
@@ -73,7 +70,7 @@ public class ScrapperClient {
                 .body(ReturningLinkResponse.class);
         } catch (Exception e) {
             log.atError()
-                .setMessage("Сбой в комманде отслеживании ссылки от Scrapper" + request.link())
+                .setMessage("Сбой в комманде отслеживании ссылки от Scrapper")
                 .addKeyValue("link", request.link())
                 .setCause(e)
                 .log();
@@ -82,9 +79,9 @@ public class ScrapperClient {
     }
 
     public ReturningLinkResponse untrackLink(UntrackLinkRequest request) {
-        registerChat(request.chatId());
         try {
-            return restClient.method(HttpMethod.DELETE)
+            return restClient
+                .method(HttpMethod.DELETE)
                 .uri("/links")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(request)
@@ -95,7 +92,7 @@ public class ScrapperClient {
                 .body(ReturningLinkResponse.class);
         } catch (Exception e) {
             log.atError()
-                .setMessage("Сбой в комманде прекращении отслеживания ссылки от Scrapper" + request.link())
+                .setMessage("Сбой в комманде прекращении отслеживания ссылки от Scrapper")
                 .addKeyValue("link", request.link())
                 .setCause(e)
                 .log();

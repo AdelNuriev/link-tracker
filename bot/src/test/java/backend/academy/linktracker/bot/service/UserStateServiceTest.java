@@ -1,12 +1,13 @@
 package backend.academy.linktracker.bot.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.bot.model.BotState;
 import backend.academy.linktracker.bot.model.UserSession;
+import backend.academy.linktracker.bot.repository.UserStateRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Тесты сервиса состояний пользователя")
 class UserStateServiceTest {
@@ -15,7 +16,7 @@ class UserStateServiceTest {
 
     @BeforeEach
     void setUp() {
-        userStateService = new UserStateService();
+        userStateService = new UserStateService(new UserStateRepository());
     }
 
     @Test
@@ -25,13 +26,9 @@ class UserStateServiceTest {
 
         UserSession session = userStateService.getState(chatId);
 
-        assertThat(session)
-            .as("Сессия не должна быть null")
-            .isNotNull();
+        assertThat(session).as("Сессия не должна быть null").isNotNull();
 
-        assertThat(session.getChatId())
-            .as("ID чата должен соответствовать")
-            .isEqualTo(chatId);
+        assertThat(session.getChatId()).as("ID чата должен соответствовать").isEqualTo(chatId);
 
         assertThat(session.getState())
             .as("Начальное состояние должно быть NONE")
@@ -50,9 +47,7 @@ class UserStateServiceTest {
         userStateService.setState(chatId, BotState.AWAITING_LINK_FOR_TRACK);
         UserSession session = userStateService.getState(chatId);
 
-        assertThat(session.getState())
-            .as("Состояние должно быть изменено")
-            .isEqualTo(BotState.AWAITING_LINK_FOR_TRACK);
+        assertThat(session.getState()).as("Состояние должно быть изменено").isEqualTo(BotState.AWAITING_LINK_FOR_TRACK);
     }
 
     @Test

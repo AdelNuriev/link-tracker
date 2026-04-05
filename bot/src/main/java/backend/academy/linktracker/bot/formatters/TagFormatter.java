@@ -1,9 +1,9 @@
 package backend.academy.linktracker.bot.formatters;
 
-import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Component;
 
 @Component
 public class TagFormatter {
@@ -12,7 +12,7 @@ public class TagFormatter {
         if (tags == null || tags.isEmpty()) {
             return "без тегов";
         }
-        return "теги: " + String.join(", ", tags);
+        return String.format("теги: %s", String.join(", ", tags));
     }
 
     public List<String> parse(String tagsInput) {

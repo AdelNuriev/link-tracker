@@ -1,4 +1,3 @@
-// TelegramBotCommandService.java - с /skip как отдельной командой
 package backend.academy.linktracker.bot.service;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
@@ -12,11 +11,11 @@ import backend.academy.linktracker.bot.model.CommandType;
 import backend.academy.linktracker.bot.model.UserSession;
 import backend.academy.linktracker.bot.model.ValidationResult;
 import jakarta.validation.ValidationException;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
@@ -30,12 +29,13 @@ public class TelegramBotCommandService {
     private final ScrapperClient scrapperClient;
     private final Map<String, BiFunction<Long, String, String>> commandHandlers;
 
-    public TelegramBotCommandService(LinkService linkService,
-                                     UserStateService userStateService,
-                                     ValidationService validationService,
-                                     TagFormatter tagsFormatter,
-                                     UrlFormatter urlFormatter,
-                                     ScrapperClient scrapperClient) {
+    public TelegramBotCommandService(
+        LinkService linkService,
+        UserStateService userStateService,
+        ValidationService validationService,
+        TagFormatter tagsFormatter,
+        UrlFormatter urlFormatter,
+        ScrapperClient scrapperClient) {
         this.linkService = linkService;
         this.userStateService = userStateService;
         this.validationService = validationService;
@@ -43,14 +43,13 @@ public class TelegramBotCommandService {
         this.urlFormatter = urlFormatter;
         this.scrapperClient = scrapperClient;
         this.commandHandlers = Map.of(
-            CommandType.START.getCommandSyntax(), this::handleStart,
-            CommandType.HELP.getCommandSyntax(), this::handleHelp,
-            CommandType.TRACK.getCommandSyntax(), this::handleTrack,
+            CommandType.START.getCommandSyntax(), (chatId, inputMessage) -> handleStart(chatId),
+            CommandType.HELP.getCommandSyntax(), (chatId, inputMessage) -> handleHelp(chatId),
+            CommandType.TRACK.getCommandSyntax(), (chatId, inputMessage) -> handleTrack(chatId),
             CommandType.UNTRACK.getCommandSyntax(), this::handleUntrack,
             CommandType.LIST.getCommandSyntax(), this::handleList,
-            CommandType.CANCEL.getCommandSyntax(), this::handleCancel,
-            CommandType.SKIP.getCommandSyntax(), this::handleSkip
-        );
+            CommandType.CANCEL.getCommandSyntax(), (chatId, inputMessage) -> handleCancel(chatId),
+            CommandType.SKIP.getCommandSyntax(), (chatId, inputMessage) -> handleSkip(chatId));
     }
 
     public String handleCommand(Long chatId, String message) {
@@ -79,7 +78,7 @@ public class TelegramBotCommandService {
         return "Неизвестная команда. Воспользуйтесь /help, чтобы узнать доступные команды";
     }
 
-    private String handleUserInput(Long chatId, String message) {
+    private String handleUserInput(Long chatId, String inputMessage) {
         UserSession state = userStateService.getState(chatId);
         log.atDebug()
             .setMessage("Обработка пользовательского состояния с номером чата")
@@ -87,7 +86,7 @@ public class TelegramBotCommandService {
             .addKeyValue("chatId", chatId)
             .log();
 
-        if (message.equalsIgnoreCase("/cancel")) {
+        if (inputMessage.equalsIgnoreCase("/cancel")) {
             userStateService.resetState(chatId);
             log.atInfo()
                 .setMessage("Пользователь с номером чата отменил операцию")
@@ -97,8 +96,8 @@ public class TelegramBotCommandService {
         }
 
         return switch (state.getState()) {
-            case AWAITING_LINK_FOR_TRACK -> handleLinkInput(chatId, message);
-            case AWAITING_TAGS_FOR_TRACK -> handleTagsInput(chatId, message);
+            case AWAITING_LINK_FOR_TRACK -> handleLinkInput(chatId, inputMessage);
+            case AWAITING_TAGS_FOR_TRACK -> handleTagsInput(chatId, inputMessage);
             default -> {
                 log.atWarn()
                     .setMessage("Неизвестное состояния для пользователя c номером чата")
@@ -136,8 +135,7 @@ public class TelegramBotCommandService {
         }
 
         List<ReturningLinkResponse> existingLinks = linkService.getAllLinks(chatId);
-        boolean alreadyTracked = existingLinks.stream()
-            .anyMatch(l -> l.url().equals(normalizedLink));
+        boolean alreadyTracked = existingLinks.stream().anyMatch(l -> l.url().equals(normalizedLink));
 
         if (alreadyTracked) {
             log.atInfo()
@@ -160,9 +158,9 @@ public class TelegramBotCommandService {
             .addKeyValue("link", normalizedLink)
             .log();
 
-        return "Ссылка принята: " + normalizedLink + "\n" +
-            "Теперь введите теги через запятую (или отправьте /skip, чтобы пропустить):\n" +
-            "Пример: работа, важное, баг";
+        return "Ссылка принята: " + normalizedLink + "\n"
+            + "Теперь введите теги через запятую (или отправьте /skip, чтобы пропустить):\n"
+            + "Пример: работа, важное, баг";
     }
 
     private String handleTagsInput(Long chatId, String tagsInput) {
@@ -226,7 +224,7 @@ public class TelegramBotCommandService {
                 .setMessage("Для ссылки")
                 .addKeyValue("link", link)
                 .setMessage("Успешно добавил следующие теги")
-                .addKeyValue("tags",  tags)
+                .addKeyValue("tags", tags)
                 .log();
             return "Ссылка успешно добавлена для отслеживания: " + link + " (" + tagsStr + ")";
 
@@ -236,9 +234,9 @@ public class TelegramBotCommandService {
                 .addKeyValue("chatId", chatId)
                 .setCause(e)
                 .log();
-            return "Ошибка валидации тегов: " + e.getMessage() +
-                "\nТеги должны содержать только буквы, цифры и символы _-\n" +
-                "Или отправьте /skip, чтобы пропустить добавление тегов";
+            return "Ошибка валидации тегов: " + e.getMessage()
+                + "\nТеги должны содержать только буквы, цифры и символы _-\n"
+                + "Или отправьте /skip, чтобы пропустить добавление тегов";
         } catch (Exception e) {
             log.atError()
                 .setMessage("Сбой в отслеживании ссылки")
@@ -252,7 +250,7 @@ public class TelegramBotCommandService {
         }
     }
 
-    private String handleSkip(Long chatId, String message) {
+    private String handleSkip(Long chatId) {
         UserSession state = userStateService.getState(chatId);
 
         if (state.getState() != BotState.AWAITING_TAGS_FOR_TRACK) {
@@ -261,8 +259,8 @@ public class TelegramBotCommandService {
                 .addKeyValue("chatId", chatId)
                 .addKeyValue("currentState", state.getState())
                 .log();
-            return "Команда /skip доступна только при добавлении тегов после отправки ссылки.\n" +
-                "Используйте /track для добавления новой ссылки.";
+            return "Команда /skip доступна только при добавлении тегов после отправки ссылки.\n"
+                + "Используйте /track для добавления новой ссылки.";
         }
 
         String link = state.getPendingLink();
@@ -299,7 +297,7 @@ public class TelegramBotCommandService {
         }
     }
 
-    private String handleStart(Long chatId, String message) {
+    private String handleStart(Long chatId) {
         log.atInfo()
             .setMessage("Пользователь с номером чата")
             .addKeyValue("chatId", chatId)
@@ -309,11 +307,11 @@ public class TelegramBotCommandService {
         scrapperClient.registerChat(chatId);
 
         userStateService.resetState(chatId);
-        return "Добро пожаловать! Я бот для отслеживания ссылок.\n" +
-            "Используйте /track для добавления новой ссылки или /help для списка команд.";
+        return "Добро пожаловать! Я бот для отслеживания ссылок.\n"
+            + "Используйте /track для добавления новой ссылки или /help для списка команд.";
     }
 
-    private String handleHelp(Long chatId, String message) {
+    private String handleHelp(Long chatId) {
         log.atDebug()
             .setMessage("Пользователь с номером чата")
             .addKeyValue("chatId", chatId)
@@ -322,7 +320,11 @@ public class TelegramBotCommandService {
 
         StringBuilder sb = new StringBuilder("Доступные команды:\n");
         for (CommandType type : CommandType.values()) {
-            sb.append("• ").append(type.getCommandSyntax()).append(" - ").append(type.getDescription()).append("\n");
+            sb.append("• ")
+                .append(type.getCommandSyntax())
+                .append(" - ")
+                .append(type.getDescription())
+                .append("\n");
         }
         sb.append("\nКак работать с ботом:\n");
         sb.append("1. /track - начать добавление ссылки (в диалоговом режиме)\n");
@@ -334,7 +336,7 @@ public class TelegramBotCommandService {
         return sb.toString();
     }
 
-    private String handleCancel(Long chatId, String message) {
+    private String handleCancel(Long chatId) {
         if (userStateService.isAwaitingInput(chatId)) {
             log.atInfo()
                 .setMessage("Пользователь с номером чата")
@@ -352,7 +354,7 @@ public class TelegramBotCommandService {
         return "Нет активной операции для отмены.";
     }
 
-    private String handleTrack(Long chatId, String message) {
+    private String handleTrack(Long chatId) {
         log.atInfo()
             .setMessage("Пользователь с номером чата")
             .addKeyValue("chatId", chatId)
@@ -366,15 +368,15 @@ public class TelegramBotCommandService {
             Или отправьте /cancel для отмены.""";
     }
 
-    private String handleUntrack(Long chatId, String message) {
+    private String handleUntrack(Long chatId, String inputMessage) {
         log.atDebug()
             .setMessage("Пользователь с номером чата")
             .addKeyValue("chatId", chatId)
             .setMessage("Начал прекращение отслеживания ссылки с сообщением")
-            .addKeyValue("message", message)
+            .addKeyValue("message", inputMessage)
             .log();
 
-        String[] parts = message.split("\\s+", 2);
+        String[] parts = inputMessage.split("\\s+", 2);
         if (parts.length < 2) {
             return "Использование: /untrack <ссылка>";
         }
@@ -387,7 +389,8 @@ public class TelegramBotCommandService {
 
             if (validationResult.isInvalid()) {
                 log.atWarn()
-                    .setMessage("Невалидный запрос на прекращение отслеживания ссылки от пользователя с номером чата")
+                    .setMessage(
+                        "Невалидный запрос на прекращение отслеживания ссылки от пользователя с номером чата")
                     .addKeyValue("chatId", chatId)
                     .setMessage("С сообщением")
                     .addKeyValue("message", validationResult.getMessage())
@@ -426,15 +429,15 @@ public class TelegramBotCommandService {
         }
     }
 
-    private String handleList(Long chatId, String message) {
+    private String handleList(Long chatId, String inputMessage) {
         log.atDebug()
             .setMessage("Пользователь с номером чата")
             .addKeyValue("chatId", chatId)
             .setMessage("Запросил список отслеживаемых ссылок с сообщением")
-            .addKeyValue("message", message)
+            .addKeyValue("message", inputMessage)
             .log();
 
-        String[] parts = message.split("\\s+", 2);
+        String[] parts = inputMessage.split("\\s+", 2);
         String tag = parts.length > 1 ? parts[1].trim() : null;
 
         List<ReturningLinkResponse> links;
@@ -474,9 +477,8 @@ public class TelegramBotCommandService {
                 .log();
         }
 
-        List<ReturningLinkResponse> validLinks = links.stream()
-            .filter(link -> link.url() != null)
-            .toList();
+        List<ReturningLinkResponse> validLinks =
+            links.stream().filter(link -> link.url() != null).toList();
 
         StringBuilder response = new StringBuilder("Отслеживаемые ссылки:\n");
         for (int i = 0; i < validLinks.size(); i++) {

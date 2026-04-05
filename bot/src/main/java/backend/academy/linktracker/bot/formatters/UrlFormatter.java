@@ -1,8 +1,8 @@
 package backend.academy.linktracker.bot.formatters;
 
-import org.springframework.stereotype.Component;
 import java.net.MalformedURLException;
 import java.net.URL;
+import org.springframework.stereotype.Component;
 
 @Component
 public class UrlFormatter {
@@ -16,9 +16,9 @@ public class UrlFormatter {
             String path = parsedUrl.getPath();
 
             if (port != -1) {
-                return protocol + "://" + host + ":" + port + path;
+                return String.format("%s://%s:%d%s", protocol, host, port, path);
             }
-            return protocol + "://" + host + path;
+            return String.format("%s://%s%s", protocol, host, path);
         } catch (MalformedURLException e) {
             return url;
         }
@@ -30,7 +30,7 @@ public class UrlFormatter {
         String normalized = url.trim();
 
         if (!normalized.startsWith("http://") && !normalized.startsWith("https://")) {
-            normalized = "https://" + normalized;
+            normalized = String.format("https://%s", normalized);
         }
 
         return normalized;

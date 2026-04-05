@@ -22,13 +22,13 @@ public class ApiClientConfiguration {
     }
 
     @Bean
-    public RestClient stackOverflowRestClient(GithubProperties properties) {
+    public RestClient stackOverflowRestClient(StackOverflowProperties properties) {
         return RestClient.builder().baseUrl(properties.getApiBaseUrl()).build();
     }
 
     @Bean
     public StackOverflowClient stackOverflowClient(
-            RestClient stackOverflowRestClient, StackOverflowProperties properties) {
+        RestClient stackOverflowRestClient, StackOverflowProperties properties) {
         return new StackOverflowClient(stackOverflowRestClient, properties);
     }
 }

@@ -10,7 +10,5 @@ public record UntrackLinkRequest(
     @JsonProperty("chatId")
     Long chatId,
 
-    @NotNull(message = "Ссылка не может быть пустой")
-    @JsonProperty("link")
-    String link
-) {}
+    @NotNull(message = "Ссылка не может быть пустой") @JsonProperty("link")
+    String link) {}

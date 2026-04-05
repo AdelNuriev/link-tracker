@@ -7,5 +7,4 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 @Configuration
 @ComponentScan("backend.academy.linktracker.bot")
 @EnableAspectJAutoProxy
-public class AspectConfiguration {
-}
+public class AspectConfiguration {}

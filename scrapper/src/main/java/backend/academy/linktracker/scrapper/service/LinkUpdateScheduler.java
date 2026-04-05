@@ -66,18 +66,14 @@ public class LinkUpdateScheduler {
                     link.setUpdatedAt(lastUpdate);
                     linkRepository.save(link);
 
-                    List<Chat> subscribedChats = chatRepository.findAll().stream()
-                        .filter(chat -> chat.getLinks().stream()
-                            .anyMatch(l -> l.getUrl().equals(link.getUrl())))
-                        .toList();
+                    List<Chat> subscribedChats = chatRepository.getSubscribedChats(link);
 
                     for (Chat chat : subscribedChats) {
                         String description = String.format(
-                            "Обнаружены обновления по ссылке %s\n%s → %s",
+                            "Обнаружены обновления по ссылке %s%n%s → %s",
                             link.getUrl(),
                             oldUpdateTime != null ? oldUpdateTime.toString() : "никогда",
-                            lastUpdate
-                        );
+                            lastUpdate);
 
                         LinkUpdate update = LinkUpdate.builder()
                             .id(link.getId())

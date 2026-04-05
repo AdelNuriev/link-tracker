@@ -1,5 +1,8 @@
 package backend.academy.linktracker.bot.validation.validator;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+
 import backend.academy.linktracker.bot.validation.ValidUrl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -9,9 +12,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Тесты валидатора URL")
@@ -31,14 +31,15 @@ class UrlValidatorTest {
     }
 
     @ParameterizedTest(name = "Валидный URL: {0}")
-    @ValueSource(strings = {
-        "https://github.com/user/repo",
-        "http://github.com/user/repo",
-        "https://stackoverflow.com/questions/12345",
-        "https://www.github.com/user/repo",
-        "https://github.com/user/repo.git",
-        "https://github.com:8080/user/repo"
-    })
+    @ValueSource(
+        strings = {
+            "https://github.com/user/repo",
+            "http://github.com/user/repo",
+            "https://stackoverflow.com/questions/12345",
+            "https://www.github.com/user/repo",
+            "https://github.com/user/repo.git",
+            "https://github.com:8080/user/repo"
+        })
     @DisplayName("Валидные URL должны проходить проверку")
     void testValidUrls(String url) {
         boolean result = validator.isValid(url, null);
@@ -46,13 +47,7 @@ class UrlValidatorTest {
     }
 
     @ParameterizedTest(name = "Невалидный URL: {0}")
-    @ValueSource(strings = {
-        "not-a-url",
-        "https://",
-        "http://",
-        "ftp://github.com/user/repo",
-        "file:///etc/passwd"
-    })
+    @ValueSource(strings = {"not-a-url", "https://", "http://", "ftp://github.com/user/repo", "file:///etc/passwd"})
     @DisplayName("Невалидные URL не должны проходить проверку")
     void testInvalidUrls(String url) {
         boolean result = validator.isValid(url, null);

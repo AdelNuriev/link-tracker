@@ -4,11 +4,11 @@ import backend.academy.linktracker.scrapper.model.LinkType;
 import backend.academy.linktracker.scrapper.model.ValidationResult;
 import backend.academy.linktracker.scrapper.validation.validator.GitHubUrlValidator;
 import backend.academy.linktracker.scrapper.validation.validator.StackOverflowUrlValidator;
+import java.net.URI;
+import java.net.URISyntaxException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import java.net.URI;
-import java.net.URISyntaxException;
 
 @Slf4j
 @Service

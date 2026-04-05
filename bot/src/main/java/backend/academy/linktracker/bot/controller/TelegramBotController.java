@@ -25,7 +25,7 @@ public class TelegramBotController implements UpdatesListener {
                 handleMessage(update);
             }
         }
-        return UpdatesListener.CONFIRMED_UPDATES_ALL;
+        return CONFIRMED_UPDATES_ALL;
     }
 
     private void handleMessage(Update update) {

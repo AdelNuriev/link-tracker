@@ -36,7 +36,8 @@ public class UpdateController {
         }
 
         try {
-            String message = String.format("Обновление по ссылке %s\n\n%s", update.url(), update.description());
+            String message =
+                String.format("Обнаружены обновления по ссылке %s%n%s", update.url(), update.description());
             telegramBot.execute(new SendMessage(Long.parseLong(update.chatId()), message));
             log.atInfo()
                 .setMessage("Обновление отправлено в чат")

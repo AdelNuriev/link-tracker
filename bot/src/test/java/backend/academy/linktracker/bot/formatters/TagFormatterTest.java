@@ -1,11 +1,10 @@
 package backend.academy.linktracker.bot.formatters;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 @DisplayName("Тесты форматтера тегов")
 class TagFormatterTest {
@@ -53,9 +52,7 @@ class TagFormatterTest {
     void testParseTags() {
         String input = "work, important, urgent";
         List<String> result = tagFormatter.parse(input);
-        assertThat(result)
-            .hasSize(3)
-            .containsExactly("work", "important", "urgent");
+        assertThat(result).hasSize(3).containsExactly("work", "important", "urgent");
     }
 
     @Test
@@ -63,9 +60,7 @@ class TagFormatterTest {
     void testParseTagsWithSpaces() {
         String input = " work , important , urgent ";
         List<String> result = tagFormatter.parse(input);
-        assertThat(result)
-            .hasSize(3)
-            .containsExactly("work", "important", "urgent");
+        assertThat(result).hasSize(3).containsExactly("work", "important", "urgent");
     }
 
     @Test
@@ -73,9 +68,7 @@ class TagFormatterTest {
     void testParseWithEmptyTags() {
         String input = "work, , important, , urgent";
         List<String> result = tagFormatter.parse(input);
-        assertThat(result)
-            .hasSize(3)
-            .containsExactly("work", "important", "urgent");
+        assertThat(result).hasSize(3).containsExactly("work", "important", "urgent");
     }
 
     @Test
@@ -83,7 +76,6 @@ class TagFormatterTest {
     void testParseToLowerCase() {
         String input = "WORK, Important, UrGeNt";
         List<String> result = tagFormatter.parse(input);
-        assertThat(result)
-            .containsExactly("work", "important", "urgent");
+        assertThat(result).containsExactly("work", "important", "urgent");
     }
 }

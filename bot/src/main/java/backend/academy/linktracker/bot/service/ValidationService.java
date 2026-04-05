@@ -1,34 +1,26 @@
 package backend.academy.linktracker.bot.service;
 
 import backend.academy.linktracker.bot.model.ValidationResult;
-import jakarta.validation.ValidationException;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
+import jakarta.validation.ValidationException;
 import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class ValidationService {
 
     private final Validator validator;
 
-    public ValidationService() {
-        try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
-            this.validator = factory.getValidator();
-        }
-    }
-
     public <T> void validateAndThrow(T object) throws ValidationException {
         Set<ConstraintViolation<T>> violations = validator.validate(object);
         if (!violations.isEmpty()) {
-            String message = violations.stream()
-                .map(ConstraintViolation::getMessage)
-                .collect(Collectors.joining("\n"));
+            String message = getMessage(violations);
 
             log.atError()
                 .setMessage("Валидация засбоила для объекта")
@@ -36,7 +28,7 @@ public class ValidationService {
                 .addKeyValue("message", message)
                 .log();
             log.atDebug()
-                .setMessage("Детали невалидное объекта")
+                .setMessage("Детали невалидного объекта")
                 .addKeyValue("object", object)
                 .log();
 
@@ -53,13 +45,8 @@ public class ValidationService {
         Set<ConstraintViolation<T>> violations = validator.validate(object);
 
         if (!violations.isEmpty()) {
-            String message = violations.stream()
-                .map(ConstraintViolation::getMessage)
-                .collect(Collectors.joining("\n"));
-
-            String detailedMessage = violations.stream()
-                .map(v -> String.format("Поле '%s': %s", v.getPropertyPath(), v.getMessage()))
-                .collect(Collectors.joining("\n"));
+            String message = getMessage(violations);
+            String detailedMessage = getDetailedMessage(violations);
 
             log.atError()
                 .setMessage("Валидация засбоила для объекта с детальным сообщением")
@@ -79,5 +66,15 @@ public class ValidationService {
             .addKeyValue("object", object.getClass().getSimpleName())
             .log();
         return ValidationResult.valid();
+    }
+
+    private <T> String getMessage(Set<ConstraintViolation<T>> violations) {
+        return violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining("\n"));
+    }
+
+    private <T> String getDetailedMessage(Set<ConstraintViolation<T>> violations) {
+        return violations.stream()
+            .map(v -> String.format("Поле '%s': %s", v.getPropertyPath(), v.getMessage()))
+            .collect(Collectors.joining("\n"));
     }
 }

@@ -19,7 +19,7 @@ public class LinkCheckerService {
     private final LinkValidationService validationService;
 
     public OffsetDateTime checkForUpdates(String url) {
-        log.atInfo()
+        log.atDebug()
             .setMessage("Проверка на обновления ссылки")
             .addKeyValue("link", url)
             .log();
@@ -91,7 +91,7 @@ public class LinkCheckerService {
         return null;
     }
 
-    public boolean validateLinkExists(String url) {
+    public boolean doesLinkExists(String url) {
         ValidationResult result = validationService.validateLink(url);
 
         if (!result.isValid()) {
@@ -100,15 +100,17 @@ public class LinkCheckerService {
 
         if (result.isGitHub()) {
             String owner = result.getOwner() != null ? result.getOwner() : validationService.extractGitHubOwner(url);
-            String repository = result.getRepository() != null ? result.getRepository() : validationService.extractGitHubRepository(url);
+            String repository = result.getRepository() != null
+                ? result.getRepository()
+                : validationService.extractGitHubRepository(url);
 
             if (owner != null && repository != null) {
                 return gitHubClient.isRepositoryExist(owner, repository);
             }
 
         } else if (result.isStackOverflow()) {
-            Long questionId = result.getQuestionId() != null ?
-                result.getQuestionId() : validationService.extractQuestionId(url);
+            Long questionId =
+                result.getQuestionId() != null ? result.getQuestionId() : validationService.extractQuestionId(url);
 
             if (questionId != null) {
                 return stackOverflowClient.isQuestionExist(questionId);

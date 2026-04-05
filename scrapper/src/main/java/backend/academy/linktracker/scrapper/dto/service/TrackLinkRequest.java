@@ -12,11 +12,7 @@ public record TrackLinkRequest(
     @JsonProperty("chatId")
     Long chatId,
 
-    @NotNull(message = "Ссылка не может быть пустой")
-    @SupportedLink
-    @JsonProperty("link")
+    @NotNull(message = "Ссылка не может быть пустой") @SupportedLink @JsonProperty("link")
     String link,
 
-    @JsonProperty("tags")
-    List<String> tags
-) {}
+    @JsonProperty("tags") List<String> tags) {}

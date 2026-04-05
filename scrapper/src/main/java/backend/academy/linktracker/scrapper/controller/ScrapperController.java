@@ -41,9 +41,7 @@ public class ScrapperController {
             .addKeyValue("chatId", chatId)
             .log();
 
-        if (!chatService.chatExists(chatId)) {
-            throw new ChatNotFoundException(chatId.toString());
-        }
+        validateChatExists(chatId);
 
         List<ReturningLinkResponse> links = linkService.listLinks(chatId);
         log.atInfo()
@@ -58,13 +56,10 @@ public class ScrapperController {
         log.atInfo()
             .setMessage("Старт отслеживания ссылки")
             .addKeyValue("link", request.link())
-            .setMessage("Чат с номером")
             .addKeyValue("chatId", request.chatId())
             .log();
 
-        if (!chatService.chatExists(request.chatId())) {
-            throw new ChatNotFoundException(request.chatId().toString());
-        }
+        validateChatExists(request.chatId());
 
         ReturningLinkResponse response = linkService.trackLink(request);
         return ResponseEntity.ok(response);
@@ -75,13 +70,10 @@ public class ScrapperController {
         log.atInfo()
             .setMessage("Старт прекращения отслеживания ссылки")
             .addKeyValue("link", request.link())
-            .setMessage("Номер чата")
             .addKeyValue("chatId", request.chatId())
             .log();
 
-        if (!chatService.chatExists(request.chatId())) {
-            throw new ChatNotFoundException(request.chatId().toString());
-        }
+        validateChatExists(request.chatId());
 
         ReturningLinkResponse response = linkService.untrackLink(request);
         return ResponseEntity.ok(response);
@@ -99,7 +91,6 @@ public class ScrapperController {
 
     @DeleteMapping("/tg-chat/{id}")
     public ResponseEntity<Void> deleteChat(@PathVariable Long id) {
-        log.info("Deleting chat: {}", id);
         log.atInfo()
             .setMessage("Удаление чата с номером")
             .addKeyValue("chatId", id)
@@ -108,48 +99,39 @@ public class ScrapperController {
         return ResponseEntity.ok().build();
     }
 
+    private void validateChatExists(Long chatId) {
+        if (!chatService.chatExists(chatId)) {
+            throw new ChatNotFoundException(chatId.toString());
+        }
+    }
+
     @ExceptionHandler(ChatNotFoundException.class)
     public ResponseEntity<String> handleChatNotFound(ChatNotFoundException e) {
-        log.atError()
-            .setMessage("Чат не найден")
-            .setCause(e)
-            .log();
+        log.atError().setMessage("Чат не найден").setCause(e).log();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
 
     @ExceptionHandler(LinkNotFoundException.class)
     public ResponseEntity<String> handleLinkNotFound(LinkNotFoundException e) {
-        log.atError()
-            .setMessage("Ссылка не найдена")
-            .setCause(e)
-            .log();
+        log.atError().setMessage("Ссылка не найдена").setCause(e).log();
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
 
     @ExceptionHandler(LinkAlreadyExistsException.class)
     public ResponseEntity<String> handleLinkAlreadyExists(LinkAlreadyExistsException e) {
-        log.atError()
-            .setMessage("Ссылка уже существует")
-            .setCause(e)
-            .log();
+        log.atError().setMessage("Ссылка уже существует").setCause(e).log();
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
 
     @ExceptionHandler(UnsupportedLinkException.class)
     public ResponseEntity<String> handleUnsupportedLink(UnsupportedLinkException e) {
-        log.atError()
-            .setMessage("Неподдерживаемая ссылка")
-            .setCause(e)
-            .log();
+        log.atError().setMessage("Неподдерживаемая ссылка").setCause(e).log();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGenericException(Exception e) {
-        log.atError()
-            .setMessage("Неожиданная ошибка")
-            .setCause(e)
-            .log();
+        log.atError().setMessage("Неожиданная ошибка").setCause(e).log();
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error");
     }
 }

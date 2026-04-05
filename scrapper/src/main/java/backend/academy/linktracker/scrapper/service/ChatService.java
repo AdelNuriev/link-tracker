@@ -31,7 +31,7 @@ public class ChatService {
 
         Chat chat = new Chat();
         chat.setId(chatId);
-        chat.setTitle("Чат " + chatId);
+        chat.setTitle(String.format("Чат %s", chatId));
         chat.setLinks(List.of());
 
         chatRepository.save(chat);
@@ -47,8 +47,7 @@ public class ChatService {
             .addKeyValue("chatId", chatId)
             .log();
 
-        Chat chat = chatRepository.findById(chatId)
-            .orElseThrow(() -> new ChatNotFoundException(chatId.toString()));
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId.toString()));
 
         chatRepository.delete(chat);
         log.atInfo()

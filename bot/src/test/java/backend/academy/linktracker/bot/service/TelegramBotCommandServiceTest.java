@@ -1,5 +1,10 @@
 package backend.academy.linktracker.bot.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.ReturningLinkResponse;
 import backend.academy.linktracker.bot.dto.TrackLinkRequest;
@@ -9,19 +14,13 @@ import backend.academy.linktracker.bot.formatters.UrlFormatter;
 import backend.academy.linktracker.bot.model.BotState;
 import backend.academy.linktracker.bot.model.UserSession;
 import backend.academy.linktracker.bot.model.ValidationResult;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Тесты сервиса команд Telegram бота")
@@ -50,9 +49,7 @@ class TelegramBotCommandServiceTest {
     @BeforeEach
     void setUp() {
         commandService = new TelegramBotCommandService(
-            linkService, userStateService, validationService,
-            tagsFormatter, urlFormatter, scrapperClient
-        );
+            linkService, userStateService, validationService, tagsFormatter, urlFormatter, scrapperClient);
     }
 
     @Test
@@ -140,8 +137,7 @@ class TelegramBotCommandServiceTest {
         when(userStateService.isAwaitingInput(chatId)).thenReturn(true);
         when(userStateService.getState(chatId)).thenReturn(session);
         when(urlFormatter.normalize(link)).thenReturn(normalizedLink);
-        when(validationService.validateWithDetails(any(TrackLinkRequest.class)))
-            .thenReturn(ValidationResult.valid());
+        when(validationService.validateWithDetails(any(TrackLinkRequest.class))).thenReturn(ValidationResult.valid());
         when(linkService.getAllLinks(chatId)).thenReturn(List.of());
 
         String response = commandService.handleCommand(chatId, link);
@@ -192,16 +188,13 @@ class TelegramBotCommandServiceTest {
         when(userStateService.isAwaitingInput(chatId)).thenReturn(true);
         when(userStateService.getState(chatId)).thenReturn(session);
         when(urlFormatter.normalize(link)).thenReturn(normalizedLink);
-        when(validationService.validateWithDetails(any(TrackLinkRequest.class)))
-            .thenReturn(ValidationResult.valid());
+        when(validationService.validateWithDetails(any(TrackLinkRequest.class))).thenReturn(ValidationResult.valid());
         when(linkService.getAllLinks(chatId)).thenReturn(List.of(existingLink));
 
         String response = commandService.handleCommand(chatId, link);
 
         verify(userStateService).resetState(chatId);
-        assertThat(response)
-            .as("Ответ должен содержать сообщение о дубликате")
-            .contains("Ссылка уже отслеживается");
+        assertThat(response).as("Ответ должен содержать сообщение о дубликате").contains("Ссылка уже отслеживается");
     }
 
     @Test
@@ -299,8 +292,7 @@ class TelegramBotCommandServiceTest {
         Long chatId = 12345L;
         List<ReturningLinkResponse> links = List.of(
             new ReturningLinkResponse(1L, "https://github.com/user/repo1", List.of("work")),
-            new ReturningLinkResponse(2L, "https://github.com/user/repo2", List.of("study"))
-        );
+            new ReturningLinkResponse(2L, "https://github.com/user/repo2", List.of("study")));
 
         when(linkService.getAllLinks(chatId)).thenReturn(links);
 
@@ -320,9 +312,8 @@ class TelegramBotCommandServiceTest {
     void testHandleListWithTag() {
         Long chatId = 12345L;
         String tag = "work";
-        List<ReturningLinkResponse> filteredLinks = List.of(
-            new ReturningLinkResponse(1L, "https://github.com/user/repo1", List.of("work"))
-        );
+        List<ReturningLinkResponse> filteredLinks =
+            List.of(new ReturningLinkResponse(1L, "https://github.com/user/repo1", List.of("work")));
 
         when(linkService.getLinksByTag(chatId, tag)).thenReturn(filteredLinks);
 

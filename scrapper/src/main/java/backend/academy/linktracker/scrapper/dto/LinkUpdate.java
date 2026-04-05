@@ -5,15 +5,10 @@ import lombok.Builder;
 
 @Builder
 public record LinkUpdate(
-    @JsonProperty("id")
-    Long id,
+    @JsonProperty("id") Long id,
 
-    @JsonProperty("url")
-    String url,
+    @JsonProperty("url") String url,
 
-    @JsonProperty("chatId")
-    Long chatId,
+    @JsonProperty("chatId") Long chatId,
 
-    @JsonProperty("description")
-    String description
-) {}
+    @JsonProperty("description") String description) {}
