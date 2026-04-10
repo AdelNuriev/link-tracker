@@ -79,10 +79,10 @@ public class LinkValidationService {
             }
         } catch (Exception e) {
             log.atError()
-                .setMessage("Ошибка в извлечении владельца из GitHub ссылка")
-                .addKeyValue("link", url)
-                .setCause(e)
-                .log();
+                    .setMessage("Ошибка в извлечении владельца из GitHub ссылка")
+                    .addKeyValue("link", url)
+                    .setCause(e)
+                    .log();
         }
         return null;
     }
@@ -100,10 +100,10 @@ public class LinkValidationService {
             }
         } catch (Exception e) {
             log.atError()
-                .setMessage("Ошибка в извлечении репозитория из GitHub ссылки")
-                .addKeyValue("link", url)
-                .setCause(e)
-                .log();
+                    .setMessage("Ошибка в извлечении репозитория из GitHub ссылки")
+                    .addKeyValue("link", url)
+                    .setCause(e)
+                    .log();
         }
         return null;
     }
@@ -119,10 +119,10 @@ public class LinkValidationService {
             }
         } catch (Exception e) {
             log.atError()
-                .setMessage("Ошибка в извлечении номера вопроса из StackOverflow ссылки")
-                .addKeyValue("link", url)
-                .setCause(e)
-                .log();
+                    .setMessage("Ошибка в извлечении номера вопроса из StackOverflow ссылки")
+                    .addKeyValue("link", url)
+                    .setCause(e)
+                    .log();
         }
         return null;
     }

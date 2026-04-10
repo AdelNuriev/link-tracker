@@ -27,10 +27,10 @@ public class TelegramBotInitializer {
             log.atInfo().setMessage("Бот успешно инициализирован").log();
         } catch (Exception e) {
             log.atError()
-                .setMessage("Ошибка при инициализации бота")
-                .addKeyValue("errorMessage", e.getMessage())
-                .setCause(e)
-                .log();
+                    .setMessage("Ошибка при инициализации бота")
+                    .addKeyValue("errorMessage", e.getMessage())
+                    .setCause(e)
+                    .log();
         }
     }
 }

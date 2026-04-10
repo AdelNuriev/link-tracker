@@ -21,12 +21,12 @@ public class StackOverflowQuestionIdValidator implements ConstraintValidator<Val
             return false;
         }
 
-        if (questionId < properties.getStackoverflow().getMinQuestionId() ||
-            questionId > properties.getStackoverflow().getMaxQuestionId()) {
+        if (questionId < properties.getStackoverflow().getMinQuestionId()
+                || questionId > properties.getStackoverflow().getMaxQuestionId()) {
             log.atWarn()
-                .setMessage("Значение длины номера вопроса StackOverflow не валидна")
-                .addKeyValue("questionId", questionId)
-                .log();
+                    .setMessage("Значение длины номера вопроса StackOverflow не валидна")
+                    .addKeyValue("questionId", questionId)
+                    .log();
             return false;
         }
 

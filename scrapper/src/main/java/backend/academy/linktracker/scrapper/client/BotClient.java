@@ -19,49 +19,49 @@ public class BotClient {
     public void sendUpdate(LinkUpdate linkUpdate) {
         try {
             restClient
-                .post()
-                .uri("/updates")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(linkUpdate)
-                .retrieve()
-                .onStatus(HttpStatusCode::is4xxClientError, (req, resp) -> {
-                    String body = new String(resp.getBody().readAllBytes());
-                    log.atError()
-                        .setMessage("Ошибка клиента в отправке Bot обновления")
-                        .addKeyValue("status", resp.getStatusCode())
-                        .addKeyValue("body", body)
-                        .log();
-                    throw new BotClientException(
-                        resp.getStatusCode(),
-                        resp.getHeaders(),
-                        resp.getBody().readAllBytes(),
-                        resp.getHeaders().getAcceptCharset().getFirst());
-                })
-                .onStatus(HttpStatusCode::is5xxServerError, (req, resp) -> {
-                    log.atError()
-                        .setMessage("Ошибка сервера в отправке Bot обновления")
-                        .addKeyValue("status", resp.getStatusCode())
-                        .log();
-                    throw new BotServerException(
-                        resp.getStatusCode(),
-                        resp.getHeaders(),
-                        resp.getBody().readAllBytes(),
-                        resp.getHeaders().getAcceptCharset().getFirst());
-                })
-                .toBodilessEntity();
+                    .post()
+                    .uri("/updates")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(linkUpdate)
+                    .retrieve()
+                    .onStatus(HttpStatusCode::is4xxClientError, (req, resp) -> {
+                        String body = new String(resp.getBody().readAllBytes());
+                        log.atError()
+                                .setMessage("Ошибка клиента в отправке Bot обновления")
+                                .addKeyValue("status", resp.getStatusCode())
+                                .addKeyValue("body", body)
+                                .log();
+                        throw new BotClientException(
+                                resp.getStatusCode(),
+                                resp.getHeaders(),
+                                resp.getBody().readAllBytes(),
+                                resp.getHeaders().getAcceptCharset().getFirst());
+                    })
+                    .onStatus(HttpStatusCode::is5xxServerError, (req, resp) -> {
+                        log.atError()
+                                .setMessage("Ошибка сервера в отправке Bot обновления")
+                                .addKeyValue("status", resp.getStatusCode())
+                                .log();
+                        throw new BotServerException(
+                                resp.getStatusCode(),
+                                resp.getHeaders(),
+                                resp.getBody().readAllBytes(),
+                                resp.getHeaders().getAcceptCharset().getFirst());
+                    })
+                    .toBodilessEntity();
 
             log.atInfo()
-                .setMessage("Обновление отправлено в Bot для ссылки")
-                .addKeyValue("url", linkUpdate.url())
-                .log();
+                    .setMessage("Обновление отправлено в Bot для ссылки")
+                    .addKeyValue("url", linkUpdate.url())
+                    .log();
         } catch (BotClientException | BotServerException e) {
             throw e;
         } catch (Exception e) {
             log.atError()
-                .setMessage("Неожиданная ошибка при отправке обновления в Bot")
-                .addKeyValue("url", linkUpdate.url())
-                .setCause(e)
-                .log();
+                    .setMessage("Неожиданная ошибка при отправке обновления в Bot")
+                    .addKeyValue("url", linkUpdate.url())
+                    .setCause(e)
+                    .log();
             throw new UpdateSendingToBotException(e);
         }
     }

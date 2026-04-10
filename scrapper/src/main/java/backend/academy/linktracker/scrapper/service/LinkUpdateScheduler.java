@@ -35,9 +35,9 @@ public class LinkUpdateScheduler {
         }
 
         log.atInfo()
-            .setMessage("На проверке есть ссылки")
-            .addKeyValue("count", allLinks.size())
-            .log();
+                .setMessage("На проверке есть ссылки")
+                .addKeyValue("count", allLinks.size())
+                .log();
         int updatedCount = 0;
 
         for (Link link : allLinks) {
@@ -46,9 +46,9 @@ public class LinkUpdateScheduler {
 
                 if (lastUpdate == null) {
                     log.atDebug()
-                        .setMessage("Не удалось найти последнее время обновления для ссылки")
-                        .addKeyValue("url", link.getUrl())
-                        .log();
+                            .setMessage("Не удалось найти последнее время обновления для ссылки")
+                            .addKeyValue("url", link.getUrl())
+                            .log();
                     continue;
                 }
 
@@ -56,11 +56,11 @@ public class LinkUpdateScheduler {
 
                 if (link.getUpdatedAt() == null || lastUpdate.isAfter(link.getUpdatedAt())) {
                     log.atInfo()
-                        .setMessage("Обновление обнаружено для ссылки")
-                        .addKeyValue("url", link.getUrl())
-                        .addKeyValue("updatedAt", link.getUpdatedAt())
-                        .addKeyValue("lastUpdate", lastUpdate)
-                        .log();
+                            .setMessage("Обновление обнаружено для ссылки")
+                            .addKeyValue("url", link.getUrl())
+                            .addKeyValue("updatedAt", link.getUpdatedAt())
+                            .addKeyValue("lastUpdate", lastUpdate)
+                            .log();
 
                     OffsetDateTime oldUpdateTime = link.getUpdatedAt();
                     link.setUpdatedAt(lastUpdate);
@@ -70,56 +70,56 @@ public class LinkUpdateScheduler {
 
                     for (Chat chat : subscribedChats) {
                         String description = String.format(
-                            "Обнаружены обновления по ссылке %s%n%s → %s",
-                            link.getUrl(),
-                            oldUpdateTime != null ? oldUpdateTime.toString() : "никогда",
-                            lastUpdate);
+                                "Обнаружены обновления по ссылке %s%n%s → %s",
+                                link.getUrl(),
+                                oldUpdateTime != null ? oldUpdateTime.toString() : "никогда",
+                                lastUpdate);
 
                         LinkUpdate update = LinkUpdate.builder()
-                            .id(link.getId())
-                            .url(link.getUrl())
-                            .description(description)
-                            .chatId(chat.getId())
-                            .build();
+                                .id(link.getId())
+                                .url(link.getUrl())
+                                .description(description)
+                                .chatId(chat.getId())
+                                .build();
 
                         try {
                             botClient.sendUpdate(update);
                             log.atInfo()
-                                .setMessage("Уведомление об обновлении отправлено")
-                                .addKeyValue("url", link.getUrl())
-                                .addKeyValue("chatId", chat.getId())
-                                .log();
+                                    .setMessage("Уведомление об обновлении отправлено")
+                                    .addKeyValue("url", link.getUrl())
+                                    .addKeyValue("chatId", chat.getId())
+                                    .log();
                         } catch (Exception e) {
                             log.atInfo()
-                                .setMessage("Сбой в отправке уведомления об обновлении")
-                                .addKeyValue("url", link.getUrl())
-                                .addKeyValue("chatId", chat.getId())
-                                .setCause(e)
-                                .log();
+                                    .setMessage("Сбой в отправке уведомления об обновлении")
+                                    .addKeyValue("url", link.getUrl())
+                                    .addKeyValue("chatId", chat.getId())
+                                    .setCause(e)
+                                    .log();
                         }
                     }
 
                     updatedCount++;
                 } else {
                     log.atDebug()
-                        .setMessage("Нет обновлений для ссылки")
-                        .addKeyValue("url", link.getUrl())
-                        .log();
+                            .setMessage("Нет обновлений для ссылки")
+                            .addKeyValue("url", link.getUrl())
+                            .log();
                     linkRepository.save(link);
                 }
 
             } catch (Exception e) {
                 log.atError()
-                    .setMessage("Ошибка в проверки обновления ссылки")
-                    .addKeyValue("url", link.getUrl())
-                    .setCause(e)
-                    .log();
+                        .setMessage("Ошибка в проверки обновления ссылки")
+                        .addKeyValue("url", link.getUrl())
+                        .setCause(e)
+                        .log();
             }
         }
 
         log.atInfo()
-            .setMessage("Поиск обновлений закончен. Всего обновлений")
-            .addKeyValue("count", updatedCount)
-            .log();
+                .setMessage("Поиск обновлений закончен. Всего обновлений")
+                .addKeyValue("count", updatedCount)
+                .log();
     }
 }

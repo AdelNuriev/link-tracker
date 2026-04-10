@@ -23,22 +23,22 @@ public class ValidationService {
             String message = getMessage(violations);
 
             log.atError()
-                .setMessage("Валидация засбоила для объекта")
-                .addKeyValue("object", object.getClass().getSimpleName())
-                .addKeyValue("message", message)
-                .log();
+                    .setMessage("Валидация засбоила для объекта")
+                    .addKeyValue("object", object.getClass().getSimpleName())
+                    .addKeyValue("message", message)
+                    .log();
             log.atDebug()
-                .setMessage("Детали невалидного объекта")
-                .addKeyValue("object", object)
-                .log();
+                    .setMessage("Детали невалидного объекта")
+                    .addKeyValue("object", object)
+                    .log();
 
             throw new ValidationException(message);
         }
 
         log.atDebug()
-            .setMessage("Валидация прошла для объекта")
-            .addKeyValue("object", object.getClass().getSimpleName())
-            .log();
+                .setMessage("Валидация прошла для объекта")
+                .addKeyValue("object", object.getClass().getSimpleName())
+                .log();
     }
 
     public <T> ValidationResult validateWithDetails(T object) {
@@ -49,22 +49,22 @@ public class ValidationService {
             String detailedMessage = getDetailedMessage(violations);
 
             log.atError()
-                .setMessage("Валидация засбоила для объекта с детальным сообщением")
-                .addKeyValue("object", object.getClass().getSimpleName())
-                .addKeyValue("message", detailedMessage)
-                .log();
+                    .setMessage("Валидация засбоила для объекта с детальным сообщением")
+                    .addKeyValue("object", object.getClass().getSimpleName())
+                    .addKeyValue("message", detailedMessage)
+                    .log();
             log.atDebug()
-                .setMessage("Детали обработанного невалидного объекта")
-                .addKeyValue("object", object)
-                .log();
+                    .setMessage("Детали обработанного невалидного объекта")
+                    .addKeyValue("object", object)
+                    .log();
 
             return ValidationResult.invalid(message, detailedMessage);
         }
 
         log.atDebug()
-            .setMessage("Валидация прошла успешно для объекта")
-            .addKeyValue("object", object.getClass().getSimpleName())
-            .log();
+                .setMessage("Валидация прошла успешно для объекта")
+                .addKeyValue("object", object.getClass().getSimpleName())
+                .log();
         return ValidationResult.valid();
     }
 
@@ -74,7 +74,7 @@ public class ValidationService {
 
     private <T> String getDetailedMessage(Set<ConstraintViolation<T>> violations) {
         return violations.stream()
-            .map(v -> String.format("Поле '%s': %s", v.getPropertyPath(), v.getMessage()))
-            .collect(Collectors.joining("\n"));
+                .map(v -> String.format("Поле '%s': %s", v.getPropertyPath(), v.getMessage()))
+                .collect(Collectors.joining("\n"));
     }
 }

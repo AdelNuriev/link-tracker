@@ -24,10 +24,10 @@ public class UserStateService {
         repository.save(session);
 
         log.atInfo()
-            .setMessage("Пользователь с номером чата поменял состояние на")
-            .addKeyValue("chatId", chatId)
-            .addKeyValue("state", state)
-            .log();
+                .setMessage("Пользователь с номером чата поменял состояние на")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("state", state)
+                .log();
     }
 
     public void setPendingLink(Long chatId, String link) {
@@ -36,10 +36,10 @@ public class UserStateService {
         repository.save(session);
 
         log.atDebug()
-            .setMessage("Установлена ожидаемая ссылка для пользователя")
-            .addKeyValue("chatId", chatId)
-            .addKeyValue("link", link)
-            .log();
+                .setMessage("Установлена ожидаемая ссылка для пользователя")
+                .addKeyValue("chatId", chatId)
+                .addKeyValue("link", link)
+                .log();
     }
 
     public void resetState(Long chatId) {
@@ -49,9 +49,9 @@ public class UserStateService {
         repository.save(session);
 
         log.atInfo()
-            .setMessage("Пользователь с номером чата сбросил состояние")
-            .addKeyValue("chatId", chatId)
-            .log();
+                .setMessage("Пользователь с номером чата сбросил состояние")
+                .addKeyValue("chatId", chatId)
+                .log();
     }
 
     public boolean isAwaitingInput(Long chatId) {

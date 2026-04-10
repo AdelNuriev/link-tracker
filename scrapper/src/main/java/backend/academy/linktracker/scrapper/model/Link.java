@@ -1,14 +1,13 @@
 package backend.academy.linktracker.scrapper.model;
 
 import jakarta.persistence.*;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
-
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "links")
@@ -42,10 +41,7 @@ public class Link {
     private List<Chat> chats = new ArrayList<>();
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-        name = "link_tags",
-        joinColumns = @JoinColumn(name = "link_id")
-    )
+    @CollectionTable(name = "link_tags", joinColumns = @JoinColumn(name = "link_id"))
     @Column(name = "tag")
     private List<String> tags = new ArrayList<>();
 }

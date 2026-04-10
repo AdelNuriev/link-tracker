@@ -13,5 +13,6 @@ public @interface GitHubUrl {
     String message() default "Некорректный GitHub URL";
 
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

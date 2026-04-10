@@ -16,9 +16,9 @@ public class TagConverter implements Converter<String, List<String>> {
         }
 
         return Arrays.stream(source.split(","))
-            .map(String::trim)
-            .filter(tag -> !tag.isEmpty())
-            .map(String::toLowerCase)
-            .collect(Collectors.toList());
+                .map(String::trim)
+                .filter(tag -> !tag.isEmpty())
+                .map(String::toLowerCase)
+                .collect(Collectors.toList());
     }
 }

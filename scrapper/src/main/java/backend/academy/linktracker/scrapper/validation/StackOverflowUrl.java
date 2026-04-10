@@ -13,5 +13,6 @@ public @interface StackOverflowUrl {
     String message() default "Некорректный StackOverflow URL";
 
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

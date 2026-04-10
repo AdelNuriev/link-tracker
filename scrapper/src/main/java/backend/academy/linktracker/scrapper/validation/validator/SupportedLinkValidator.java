@@ -3,8 +3,8 @@ package backend.academy.linktracker.scrapper.validation.validator;
 import backend.academy.linktracker.scrapper.validation.SupportedLink;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import lombok.extern.slf4j.Slf4j;
 import java.net.URL;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class SupportedLinkValidator implements ConstraintValidator<SupportedLink, String> {
@@ -33,42 +33,42 @@ public class SupportedLinkValidator implements ConstraintValidator<SupportedLink
 
             if (!isGitHub && !isStackOverflow) {
                 log.atWarn()
-                    .setMessage("Неподдерживаемый тип ссылки")
-                    .addKeyValue("host", host)
-                    .addKeyValue("link", url)
-                    .log();
+                        .setMessage("Неподдерживаемый тип ссылки")
+                        .addKeyValue("host", host)
+                        .addKeyValue("link", url)
+                        .log();
                 return false;
             }
 
             if (isGitHub && !allowGitHub) {
                 log.atWarn()
-                    .setMessage("GitHub ссылка не доступна")
-                    .addKeyValue("link", url)
-                    .log();
+                        .setMessage("GitHub ссылка не доступна")
+                        .addKeyValue("link", url)
+                        .log();
                 return false;
             }
 
             if (isStackOverflow && !allowStackOverflow) {
                 log.atWarn()
-                    .setMessage("StackOverflow ссылка не доступна")
-                    .addKeyValue("link", url)
-                    .log();
+                        .setMessage("StackOverflow ссылка не доступна")
+                        .addKeyValue("link", url)
+                        .log();
                 return false;
             }
 
             log.atDebug()
-                .setMessage("Валидация ссылки прошла успешно")
-                .addKeyValue("link", url)
-                .addKeyValue("host", host)
-                .log();
+                    .setMessage("Валидация ссылки прошла успешно")
+                    .addKeyValue("link", url)
+                    .addKeyValue("host", host)
+                    .log();
             return true;
 
         } catch (Exception e) {
             log.atError()
-                .setMessage("Невалидный формат ссылки")
-                .addKeyValue("link", url)
-                .setCause(e)
-                .log();
+                    .setMessage("Невалидный формат ссылки")
+                    .addKeyValue("link", url)
+                    .setCause(e)
+                    .log();
             return false;
         }
     }

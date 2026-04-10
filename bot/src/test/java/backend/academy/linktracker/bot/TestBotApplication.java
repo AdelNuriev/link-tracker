@@ -6,7 +6,7 @@ public class TestBotApplication {
 
     static void main(String[] args) {
         SpringApplication.from(BotApplication::main)
-            .with(TestcontainersConfiguration.class)
-            .run(args);
+                .with(TestcontainersConfiguration.class)
+                .run(args);
     }
 }

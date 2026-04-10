@@ -27,9 +27,9 @@ public class TagValidator implements ConstraintValidator<ValidTag, List<String>>
         }
 
         return tags.stream()
-            .allMatch(tag -> tag != null
-                && !tag.trim().isEmpty()
-                && tag.length() <= maxTagLength
-                && tag.matches("^[a-zA-Z0-9_\\-а-яА-Я]+$"));
+                .allMatch(tag -> tag != null
+                        && !tag.trim().isEmpty()
+                        && tag.length() <= maxTagLength
+                        && tag.matches("^[a-zA-Z0-9_\\-а-яА-Я]+$"));
     }
 }

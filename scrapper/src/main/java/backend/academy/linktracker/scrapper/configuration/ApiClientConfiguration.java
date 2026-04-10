@@ -28,7 +28,7 @@ public class ApiClientConfiguration {
 
     @Bean
     public StackOverflowClient stackOverflowClient(
-        RestClient stackOverflowRestClient, StackOverflowProperties properties) {
+            RestClient stackOverflowRestClient, StackOverflowProperties properties) {
         return new StackOverflowClient(stackOverflowRestClient, properties);
     }
 }

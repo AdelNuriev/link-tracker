@@ -3,15 +3,14 @@ package backend.academy.linktracker.scrapper.repository.pureSql;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.pureSql.dataSource.DatabaseConnection;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Repository;
-
 import java.sql.*;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Repository;
 
 @Slf4j
 @Repository
@@ -77,7 +76,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public void save(Chat chat) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
 
             statement.setLong(1, chat.getId());
             statement.setString(2, chat.getTitle());
@@ -101,7 +100,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public Optional<Chat> findById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
             ResultSet resultSet = statement.executeQuery();
@@ -122,7 +121,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public Optional<Chat> findByIdWithLinks(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_WITH_LINKS_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_WITH_LINKS_QUERY)) {
 
             statement.setLong(1, id);
             ResultSet resultSet = statement.executeQuery();
@@ -155,7 +154,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public void deleteById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(DELETE_BY_ID_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(DELETE_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
             statement.executeUpdate();
@@ -170,7 +169,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public boolean existsById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(EXISTS_BY_ID_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(EXISTS_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
             ResultSet resultSet = statement.executeQuery();
@@ -190,7 +189,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     public List<Chat> findAll() {
         List<Chat> chats = new ArrayList<>();
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_ALL_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_ALL_QUERY)) {
 
             ResultSet resultSet = statement.executeQuery();
 
@@ -244,7 +243,8 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
         link.setType(backend.academy.linktracker.scrapper.model.LinkType.valueOf(resultSet.getString("type")));
         link.setCheckedAt(resultSet.getTimestamp("checked_at").toInstant().atOffset(ZoneOffset.UTC));
         if (resultSet.getTimestamp("link_updated_at") != null) {
-            link.setUpdatedAt(resultSet.getTimestamp("link_updated_at").toInstant().atOffset(ZoneOffset.UTC));
+            link.setUpdatedAt(
+                    resultSet.getTimestamp("link_updated_at").toInstant().atOffset(ZoneOffset.UTC));
         }
         link.setCreatedAt(resultSet.getTimestamp("link_created_at").toInstant().atOffset(ZoneOffset.UTC));
         return link;

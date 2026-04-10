@@ -37,27 +37,27 @@ public class ScrapperController {
     @GetMapping("/links")
     public ResponseEntity<List<ReturningLinkResponse>> getLinks(@RequestParam Long chatId) {
         log.atInfo()
-            .setMessage("Старт получения ссылок для чата с номером")
-            .addKeyValue("chatId", chatId)
-            .log();
+                .setMessage("Старт получения ссылок для чата с номером")
+                .addKeyValue("chatId", chatId)
+                .log();
 
         validateChatExists(chatId);
 
         List<ReturningLinkResponse> links = linkService.listLinks(chatId);
         log.atInfo()
-            .setMessage("Ссылки для чата с номером")
-            .addKeyValue("chatId", chatId)
-            .log("Было возвращено {} ссылок", links.size());
+                .setMessage("Ссылки для чата с номером")
+                .addKeyValue("chatId", chatId)
+                .log("Было возвращено {} ссылок", links.size());
         return ResponseEntity.ok(links);
     }
 
     @PostMapping("/links")
     public ResponseEntity<ReturningLinkResponse> trackLink(@Valid @RequestBody TrackLinkRequest request) {
         log.atInfo()
-            .setMessage("Старт отслеживания ссылки")
-            .addKeyValue("link", request.link())
-            .addKeyValue("chatId", request.chatId())
-            .log();
+                .setMessage("Старт отслеживания ссылки")
+                .addKeyValue("link", request.link())
+                .addKeyValue("chatId", request.chatId())
+                .log();
 
         validateChatExists(request.chatId());
 
@@ -68,10 +68,10 @@ public class ScrapperController {
     @DeleteMapping("/links")
     public ResponseEntity<ReturningLinkResponse> untrackLink(@Valid @RequestBody UntrackLinkRequest request) {
         log.atInfo()
-            .setMessage("Старт прекращения отслеживания ссылки")
-            .addKeyValue("link", request.link())
-            .addKeyValue("chatId", request.chatId())
-            .log();
+                .setMessage("Старт прекращения отслеживания ссылки")
+                .addKeyValue("link", request.link())
+                .addKeyValue("chatId", request.chatId())
+                .log();
 
         validateChatExists(request.chatId());
 
@@ -82,9 +82,9 @@ public class ScrapperController {
     @PostMapping("/tg-chat/{id}")
     public ResponseEntity<Void> registerChat(@PathVariable Long id) {
         log.atInfo()
-            .setMessage("Регистрация чата с номером")
-            .addKeyValue("chatId", id)
-            .log();
+                .setMessage("Регистрация чата с номером")
+                .addKeyValue("chatId", id)
+                .log();
         chatService.register(id);
         return ResponseEntity.ok().build();
     }
@@ -92,9 +92,9 @@ public class ScrapperController {
     @DeleteMapping("/tg-chat/{id}")
     public ResponseEntity<Void> deleteChat(@PathVariable Long id) {
         log.atInfo()
-            .setMessage("Удаление чата с номером")
-            .addKeyValue("chatId", id)
-            .log();
+                .setMessage("Удаление чата с номером")
+                .addKeyValue("chatId", id)
+                .log();
         chatService.delete(id);
         return ResponseEntity.ok().build();
     }

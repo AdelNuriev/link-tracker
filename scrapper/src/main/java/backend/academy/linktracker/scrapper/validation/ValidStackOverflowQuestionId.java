@@ -13,5 +13,6 @@ public @interface ValidStackOverflowQuestionId {
     String message() default "Некорректный ID вопроса StackOverflow";
 
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

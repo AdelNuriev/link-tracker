@@ -11,8 +11,8 @@ public class ValidationResult {
     private final String repository;
     private final Long questionId;
 
-    private ValidationResult(boolean valid, LinkType type, String errorMessage,
-                             String owner, String repository, Long questionId) {
+    private ValidationResult(
+            boolean valid, LinkType type, String errorMessage, String owner, String repository, Long questionId) {
         this.valid = valid;
         this.type = type;
         this.errorMessage = errorMessage;

@@ -31,12 +31,12 @@ class UserStateServiceTest {
         assertThat(session.getChatId()).as("ID чата должен соответствовать").isEqualTo(chatId);
 
         assertThat(session.getState())
-            .as("Начальное состояние должно быть NONE")
-            .isEqualTo(BotState.NONE);
+                .as("Начальное состояние должно быть NONE")
+                .isEqualTo(BotState.NONE);
 
         assertThat(session.getPendingLink())
-            .as("Ожидаемая ссылка должна быть null")
-            .isNull();
+                .as("Ожидаемая ссылка должна быть null")
+                .isNull();
     }
 
     @Test
@@ -60,8 +60,8 @@ class UserStateServiceTest {
         UserSession session = userStateService.getState(chatId);
 
         assertThat(session.getPendingLink())
-            .as("Ожидаемая ссылка должна быть установлена")
-            .isEqualTo(link);
+                .as("Ожидаемая ссылка должна быть установлена")
+                .isEqualTo(link);
     }
 
     @Test
@@ -75,12 +75,12 @@ class UserStateServiceTest {
         UserSession session = userStateService.getState(chatId);
 
         assertThat(session.getState())
-            .as("Состояние должно быть сброшено к NONE")
-            .isEqualTo(BotState.NONE);
+                .as("Состояние должно быть сброшено к NONE")
+                .isEqualTo(BotState.NONE);
 
         assertThat(session.getPendingLink())
-            .as("Ожидаемая ссылка должна быть сброшена")
-            .isNull();
+                .as("Ожидаемая ссылка должна быть сброшена")
+                .isNull();
     }
 
     @Test
@@ -89,14 +89,14 @@ class UserStateServiceTest {
         Long chatId = 12345L;
 
         assertThat(userStateService.isAwaitingInput(chatId))
-            .as("Пользователь без активного состояния не должен ожидать ввод")
-            .isFalse();
+                .as("Пользователь без активного состояния не должен ожидать ввод")
+                .isFalse();
 
         userStateService.setState(chatId, BotState.AWAITING_LINK_FOR_TRACK);
 
         assertThat(userStateService.isAwaitingInput(chatId))
-            .as("Пользователь с активным состоянием должен ожидать ввод")
-            .isTrue();
+                .as("Пользователь с активным состоянием должен ожидать ввод")
+                .isTrue();
     }
 
     @Test

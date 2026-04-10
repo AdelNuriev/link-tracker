@@ -1,18 +1,18 @@
-//package backend.academy.linktracker.scrapper.service;
+// package backend.academy.linktracker.scrapper.service;
 //
-//import backend.academy.linktracker.scrapper.exceptions.ChatNotFoundException;
-//import backend.academy.linktracker.scrapper.repository.orm.ChatRepository;
-//import org.junit.jupiter.api.BeforeEach;
-//import org.junit.jupiter.api.Disabled;
-//import org.junit.jupiter.api.DisplayName;
-//import org.junit.jupiter.api.Test;
+// import backend.academy.linktracker.scrapper.exceptions.ChatNotFoundException;
+// import backend.academy.linktracker.scrapper.repository.orm.ChatRepository;
+// import org.junit.jupiter.api.BeforeEach;
+// import org.junit.jupiter.api.Disabled;
+// import org.junit.jupiter.api.DisplayName;
+// import org.junit.jupiter.api.Test;
 //
-//import static org.assertj.core.api.Assertions.assertThat;
-//import static org.assertj.core.api.Assertions.assertThatThrownBy;
+// import static org.assertj.core.api.Assertions.assertThat;
+// import static org.assertj.core.api.Assertions.assertThatThrownBy;
 //
-//@Disabled
-//@DisplayName("Тесты сервиса чатов")
-//class ChatServiceTest {
+// @Disabled
+// @DisplayName("Тесты сервиса чатов")
+// class ChatServiceTest {
 //
 //    private ChatService chatService;
 //
@@ -73,5 +73,5 @@
 //
 //        assertThat(chatService.chatExists(chatId)).isTrue();
 //    }
-//}
+// }
 //

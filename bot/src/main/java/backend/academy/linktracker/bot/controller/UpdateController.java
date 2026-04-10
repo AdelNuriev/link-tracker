@@ -25,9 +25,9 @@ public class UpdateController {
     @PostMapping("/updates")
     public ResponseEntity<Void> sendUpdates(@RequestBody LinkUpdate update) {
         log.atInfo()
-            .setMessage("Получено обновление по ссылке")
-            .addKeyValue("url", update.url())
-            .log();
+                .setMessage("Получено обновление по ссылке")
+                .addKeyValue("url", update.url())
+                .log();
 
         ValidationResult validationResult = validationService.validateWithDetails(update);
 
@@ -37,19 +37,19 @@ public class UpdateController {
 
         try {
             String message =
-                String.format("Обнаружены обновления по ссылке %s%n%s", update.url(), update.description());
+                    String.format("Обнаружены обновления по ссылке %s%n%s", update.url(), update.description());
             telegramBot.execute(new SendMessage(Long.parseLong(update.chatId()), message));
             log.atInfo()
-                .setMessage("Обновление отправлено в чат")
-                .addKeyValue("chatId", update.chatId())
-                .log();
+                    .setMessage("Обновление отправлено в чат")
+                    .addKeyValue("chatId", update.chatId())
+                    .log();
             return ResponseEntity.ok().build();
         } catch (Exception e) {
             log.atError()
-                .setMessage("Сбой в отправке обновления в чат")
-                .addKeyValue("chatId", update.chatId())
-                .setCause(e)
-                .log();
+                    .setMessage("Сбой в отправке обновления в чат")
+                    .addKeyValue("chatId", update.chatId())
+                    .setCause(e)
+                    .log();
             return ResponseEntity.internalServerError().build();
         }
     }

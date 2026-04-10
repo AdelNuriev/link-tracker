@@ -4,10 +4,10 @@ import backend.academy.linktracker.scrapper.properties.ValidationProperties;
 import backend.academy.linktracker.scrapper.validation.StackOverflowUrl;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import java.util.regex.Pattern;
 
 @Slf4j
 @Component
@@ -22,19 +22,20 @@ public class StackOverflowUrlValidator implements ConstraintValidator<StackOverf
             return true;
         }
 
-        boolean isValid = Pattern.compile(properties.getStackoverflow().getUrlPattern()).matcher(url).matches();
+        boolean isValid = Pattern.compile(properties.getStackoverflow().getUrlPattern())
+                .matcher(url)
+                .matches();
 
         if (!isValid) {
             log.atWarn()
-                .setMessage("Невалидный формат ссылки StackOverflow")
-                .addKeyValue("link", url)
-                .log();
+                    .setMessage("Невалидный формат ссылки StackOverflow")
+                    .addKeyValue("link", url)
+                    .log();
 
             context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate(
-                "Некорректный StackOverflow URL. Ожидается: " +
-                    properties.getStackoverflow().getExampleUrl()
-            ).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate("Некорректный StackOverflow URL. Ожидается: "
+                            + properties.getStackoverflow().getExampleUrl())
+                    .addConstraintViolation();
         }
 
         return isValid;

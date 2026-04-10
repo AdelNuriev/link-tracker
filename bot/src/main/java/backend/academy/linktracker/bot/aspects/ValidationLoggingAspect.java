@@ -18,20 +18,20 @@ public class ValidationLoggingAspect {
         Object[] args = joinPoint.getArgs();
         for (Object arg : args) {
             log.atDebug()
-                .setMessage("Validating object")
-                .addKeyValue("class", arg.getClass().getSimpleName())
-                .addKeyValue("object", arg)
-                .log();
+                    .setMessage("Validating object")
+                    .addKeyValue("class", arg.getClass().getSimpleName())
+                    .addKeyValue("object", arg)
+                    .log();
         }
     }
 
     @AfterThrowing(pointcut = "@annotation(validated)", throwing = "exception")
     public void logValidationException(JoinPoint joinPoint, Validated validated, Exception exception) {
         log.atError()
-            .setMessage("Произошел сбой в валидации в методе")
-            .addKeyValue("method", joinPoint.getSignature().getName())
-            .addKeyValue("error", exception.getMessage())
-            .setCause(exception)
-            .log();
+                .setMessage("Произошел сбой в валидации в методе")
+                .addKeyValue("method", joinPoint.getSignature().getName())
+                .addKeyValue("error", exception.getMessage())
+                .setCause(exception)
+                .log();
     }
 }

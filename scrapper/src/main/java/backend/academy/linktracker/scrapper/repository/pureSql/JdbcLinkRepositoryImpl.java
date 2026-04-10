@@ -3,13 +3,12 @@ package backend.academy.linktracker.scrapper.repository.pureSql;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.LinkType;
 import backend.academy.linktracker.scrapper.repository.pureSql.dataSource.DatabaseConnection;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Repository;
-
 import java.sql.*;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.*;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Repository;
 
 @Slf4j
 @Repository
@@ -86,13 +85,16 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
     @Override
     public Long save(Link link) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
 
             statement.setString(1, link.getUrl());
             statement.setString(2, link.getType().name());
             statement.setTimestamp(3, Timestamp.from(link.getCheckedAt().toInstant()));
-            statement.setTimestamp(4, link.getUpdatedAt() != null ?
-                Timestamp.from(link.getUpdatedAt().toInstant()) : null);
+            statement.setTimestamp(
+                    4,
+                    link.getUpdatedAt() != null
+                            ? Timestamp.from(link.getUpdatedAt().toInstant())
+                            : null);
             statement.setTimestamp(5, Timestamp.from(link.getCreatedAt().toInstant()));
 
             ResultSet resultSet = statement.executeQuery();
@@ -113,7 +115,7 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
     @Override
     public Optional<Link> findByUrl(String url) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_BY_URL_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_BY_URL_QUERY)) {
 
             statement.setString(1, url);
             ResultSet resultSet = statement.executeQuery();
@@ -136,7 +138,7 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         Map<Long, Link> linksMap = new LinkedHashMap<>();
 
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_BY_CHAT_ID_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_BY_CHAT_ID_QUERY)) {
 
             statement.setLong(1, chatId);
             ResultSet resultSet = statement.executeQuery();
@@ -170,7 +172,7 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         List<Link> links = new ArrayList<>();
 
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_LINKS_TO_CHECK_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_LINKS_TO_CHECK_QUERY)) {
 
             statement.setTimestamp(1, Timestamp.from(threshold.toInstant()));
             ResultSet resultSet = statement.executeQuery();
@@ -193,7 +195,7 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         Map<Long, Link> linksMap = new LinkedHashMap<>();
 
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_BY_CHAT_AND_TAG_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_BY_CHAT_AND_TAG_QUERY)) {
 
             statement.setLong(1, chatId);
             statement.setString(2, tag);
@@ -226,7 +228,7 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
     @Override
     public void delete(Link link) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(DELETE_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(DELETE_QUERY)) {
 
             statement.setLong(1, link.getId());
             statement.executeUpdate();
@@ -235,29 +237,6 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         } catch (SQLException e) {
             log.error("Ошибка при удалении ссылки: {}", link.getId(), e);
             throw new RuntimeException("Error deleting link", e);
-        }
-    }
-
-    @Override
-    public void update(Link link) {
-        try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(UPDATE_QUERY)) {
-
-            statement.setString(1, link.getUrl());
-            statement.setString(2, link.getType().name());
-            statement.setTimestamp(3, Timestamp.from(link.getCheckedAt().toInstant()));
-            statement.setTimestamp(4, link.getUpdatedAt() != null ?
-                Timestamp.from(link.getUpdatedAt().toInstant()) : null);
-            statement.setLong(5, link.getId());
-
-            statement.executeUpdate();
-
-            updateTags(connection, link);
-            log.debug("Ссылка {} успешно обновлена", link.getId());
-
-        } catch (SQLException e) {
-            log.error("Ошибка при обновлении ссылки: {}", link.getId(), e);
-            throw new RuntimeException("Error updating link", e);
         }
     }
 
@@ -273,18 +252,6 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
                 statement.addBatch();
             }
             statement.executeBatch();
-        }
-    }
-
-    private void updateTags(Connection connection, Link link) throws SQLException {
-        deleteTags(connection, link.getId());
-        saveTags(connection, link.getId(), link.getTags());
-    }
-
-    private void deleteTags(Connection connection, Long linkId) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_TAGS_QUERY)) {
-            statement.setLong(1, linkId);
-            statement.executeUpdate();
         }
     }
 

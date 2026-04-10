@@ -49,7 +49,7 @@ class TelegramBotCommandServiceTest {
     @BeforeEach
     void setUp() {
         commandService = new TelegramBotCommandService(
-            linkService, userStateService, validationService, tagsFormatter, urlFormatter, scrapperClient);
+                linkService, userStateService, validationService, tagsFormatter, urlFormatter, scrapperClient);
     }
 
     @Test
@@ -62,10 +62,10 @@ class TelegramBotCommandServiceTest {
         verify(scrapperClient).registerChat(chatId);
         verify(userStateService).resetState(chatId);
         assertThat(response)
-            .as("Приветственное сообщение должно содержать информацию о командах")
-            .contains("Добро пожаловать")
-            .contains("/track")
-            .contains("/help");
+                .as("Приветственное сообщение должно содержать информацию о командах")
+                .contains("Добро пожаловать")
+                .contains("/track")
+                .contains("/help");
     }
 
     @Test
@@ -76,8 +76,8 @@ class TelegramBotCommandServiceTest {
         String response = commandService.handleCommand(chatId, "/help");
 
         assertThat(response)
-            .as("Сообщение помощи должно содержать все команды")
-            .contains("/start", "/track", "/untrack", "/list", "/help", "/cancel", "/skip");
+                .as("Сообщение помощи должно содержать все команды")
+                .contains("/start", "/track", "/untrack", "/list", "/help", "/cancel", "/skip");
     }
 
     @Test
@@ -89,9 +89,9 @@ class TelegramBotCommandServiceTest {
 
         verify(userStateService).setState(chatId, BotState.AWAITING_LINK_FOR_TRACK);
         assertThat(response)
-            .as("Ответ должен содержать инструкцию по отправке ссылки")
-            .contains("Отправьте ссылку")
-            .contains("/cancel");
+                .as("Ответ должен содержать инструкцию по отправке ссылки")
+                .contains("Отправьте ссылку")
+                .contains("/cancel");
     }
 
     @Test
@@ -111,9 +111,9 @@ class TelegramBotCommandServiceTest {
     void testHandleCancelWithActiveOperation() {
         Long chatId = 12345L;
         UserSession session = UserSession.builder()
-            .chatId(chatId)
-            .state(BotState.AWAITING_LINK_FOR_TRACK)
-            .build();
+                .chatId(chatId)
+                .state(BotState.AWAITING_LINK_FOR_TRACK)
+                .build();
         when(userStateService.isAwaitingInput(chatId)).thenReturn(true);
         when(userStateService.getState(chatId)).thenReturn(session);
 
@@ -130,9 +130,9 @@ class TelegramBotCommandServiceTest {
         String link = "https://github.com/user/repo";
         String normalizedLink = "https://github.com/user/repo";
         UserSession session = UserSession.builder()
-            .chatId(chatId)
-            .state(BotState.AWAITING_LINK_FOR_TRACK)
-            .build();
+                .chatId(chatId)
+                .state(BotState.AWAITING_LINK_FOR_TRACK)
+                .build();
 
         when(userStateService.isAwaitingInput(chatId)).thenReturn(true);
         when(userStateService.getState(chatId)).thenReturn(session);
@@ -145,9 +145,9 @@ class TelegramBotCommandServiceTest {
         verify(userStateService).setPendingLink(chatId, normalizedLink);
         verify(userStateService).setState(chatId, BotState.AWAITING_TAGS_FOR_TRACK);
         assertThat(response)
-            .as("Ответ должен содержать запрос на ввод тегов")
-            .contains("Ссылка принята")
-            .contains("теги");
+                .as("Ответ должен содержать запрос на ввод тегов")
+                .contains("Ссылка принята")
+                .contains("теги");
     }
 
     @Test
@@ -156,21 +156,21 @@ class TelegramBotCommandServiceTest {
         Long chatId = 12345L;
         String link = "invalid-url";
         UserSession session = UserSession.builder()
-            .chatId(chatId)
-            .state(BotState.AWAITING_LINK_FOR_TRACK)
-            .build();
+                .chatId(chatId)
+                .state(BotState.AWAITING_LINK_FOR_TRACK)
+                .build();
 
         when(userStateService.isAwaitingInput(chatId)).thenReturn(true);
         when(userStateService.getState(chatId)).thenReturn(session);
         when(urlFormatter.normalize(link)).thenReturn(link);
         when(validationService.validateWithDetails(any(TrackLinkRequest.class)))
-            .thenReturn(ValidationResult.invalid("Некорректный URL"));
+                .thenReturn(ValidationResult.invalid("Некорректный URL"));
 
         String response = commandService.handleCommand(chatId, link);
 
         assertThat(response)
-            .as("Ответ должен содержать сообщение о некорректной ссылке")
-            .contains("Некорректная ссылка");
+                .as("Ответ должен содержать сообщение о некорректной ссылке")
+                .contains("Некорректная ссылка");
     }
 
     @Test
@@ -181,9 +181,9 @@ class TelegramBotCommandServiceTest {
         String normalizedLink = "https://github.com/user/repo";
         ReturningLinkResponse existingLink = new ReturningLinkResponse(1L, normalizedLink, List.of());
         UserSession session = UserSession.builder()
-            .chatId(chatId)
-            .state(BotState.AWAITING_LINK_FOR_TRACK)
-            .build();
+                .chatId(chatId)
+                .state(BotState.AWAITING_LINK_FOR_TRACK)
+                .build();
 
         when(userStateService.isAwaitingInput(chatId)).thenReturn(true);
         when(userStateService.getState(chatId)).thenReturn(session);
@@ -205,10 +205,10 @@ class TelegramBotCommandServiceTest {
         String tagsInput = "work, important";
         List<String> tags = List.of("work", "important");
         UserSession session = UserSession.builder()
-            .chatId(chatId)
-            .state(BotState.AWAITING_TAGS_FOR_TRACK)
-            .pendingLink(link)
-            .build();
+                .chatId(chatId)
+                .state(BotState.AWAITING_TAGS_FOR_TRACK)
+                .pendingLink(link)
+                .build();
 
         when(userStateService.isAwaitingInput(chatId)).thenReturn(true);
         when(userStateService.getState(chatId)).thenReturn(session);
@@ -222,9 +222,9 @@ class TelegramBotCommandServiceTest {
         verify(linkService).trackLink(chatId, link, tags);
         verify(userStateService).resetState(chatId);
         assertThat(response)
-            .as("Ответ должен содержать подтверждение добавления")
-            .contains("Ссылка успешно добавлена")
-            .contains(link);
+                .as("Ответ должен содержать подтверждение добавления")
+                .contains("Ссылка успешно добавлена")
+                .contains(link);
     }
 
     @Test
@@ -233,10 +233,10 @@ class TelegramBotCommandServiceTest {
         Long chatId = 12345L;
         String link = "https://github.com/user/repo";
         UserSession session = UserSession.builder()
-            .chatId(chatId)
-            .state(BotState.AWAITING_TAGS_FOR_TRACK)
-            .pendingLink(link)
-            .build();
+                .chatId(chatId)
+                .state(BotState.AWAITING_TAGS_FOR_TRACK)
+                .pendingLink(link)
+                .build();
 
         when(userStateService.isAwaitingInput(chatId)).thenReturn(true);
         when(userStateService.getState(chatId)).thenReturn(session);
@@ -248,8 +248,8 @@ class TelegramBotCommandServiceTest {
         verify(linkService).trackLink(chatId, link, List.of());
         verify(userStateService).resetState(chatId);
         assertThat(response)
-            .as("Ответ должен содержать подтверждение добавления без тегов")
-            .contains("без тегов");
+                .as("Ответ должен содержать подтверждение добавления без тегов")
+                .contains("без тегов");
     }
 
     @Test
@@ -262,16 +262,16 @@ class TelegramBotCommandServiceTest {
 
         when(urlFormatter.normalize(link)).thenReturn(normalizedLink);
         when(validationService.validateWithDetails(any(UntrackLinkRequest.class)))
-            .thenReturn(ValidationResult.valid());
+                .thenReturn(ValidationResult.valid());
         doNothing().when(linkService).untrackLink(chatId, normalizedLink);
 
         String response = commandService.handleCommand(chatId, message);
 
         verify(linkService).untrackLink(chatId, normalizedLink);
         assertThat(response)
-            .as("Ответ должен содержать подтверждение удаления")
-            .contains("Ссылка удалена")
-            .contains(normalizedLink);
+                .as("Ответ должен содержать подтверждение удаления")
+                .contains("Ссылка удалена")
+                .contains(normalizedLink);
     }
 
     @Test
@@ -282,8 +282,8 @@ class TelegramBotCommandServiceTest {
         String response = commandService.handleCommand(chatId, "/untrack");
 
         assertThat(response)
-            .as("Ответ должен содержать инструкцию по использованию")
-            .contains("Использование: /untrack <ссылка>");
+                .as("Ответ должен содержать инструкцию по использованию")
+                .contains("Использование: /untrack <ссылка>");
     }
 
     @Test
@@ -291,20 +291,20 @@ class TelegramBotCommandServiceTest {
     void testHandleListWithoutTag() {
         Long chatId = 12345L;
         List<ReturningLinkResponse> links = List.of(
-            new ReturningLinkResponse(1L, "https://github.com/user/repo1", List.of("work")),
-            new ReturningLinkResponse(2L, "https://github.com/user/repo2", List.of("study")));
+                new ReturningLinkResponse(1L, "https://github.com/user/repo1", List.of("work")),
+                new ReturningLinkResponse(2L, "https://github.com/user/repo2", List.of("study")));
 
         when(linkService.getAllLinks(chatId)).thenReturn(links);
 
         String response = commandService.handleCommand(chatId, "/list");
 
         assertThat(response)
-            .as("Ответ должен содержать список ссылок")
-            .contains("Отслеживаемые ссылки:")
-            .contains("repo1")
-            .contains("repo2")
-            .contains("[work]")
-            .contains("[study]");
+                .as("Ответ должен содержать список ссылок")
+                .contains("Отслеживаемые ссылки:")
+                .contains("repo1")
+                .contains("repo2")
+                .contains("[work]")
+                .contains("[study]");
     }
 
     @Test
@@ -313,16 +313,16 @@ class TelegramBotCommandServiceTest {
         Long chatId = 12345L;
         String tag = "work";
         List<ReturningLinkResponse> filteredLinks =
-            List.of(new ReturningLinkResponse(1L, "https://github.com/user/repo1", List.of("work")));
+                List.of(new ReturningLinkResponse(1L, "https://github.com/user/repo1", List.of("work")));
 
         when(linkService.getLinksByTag(chatId, tag)).thenReturn(filteredLinks);
 
         String response = commandService.handleCommand(chatId, "/list " + tag);
 
         assertThat(response)
-            .as("Ответ должен содержать отфильтрованные ссылки")
-            .contains("Отслеживаемые ссылки:")
-            .contains("repo1");
+                .as("Ответ должен содержать отфильтрованные ссылки")
+                .contains("Отслеживаемые ссылки:")
+                .contains("repo1");
     }
 
     @Test
@@ -333,8 +333,8 @@ class TelegramBotCommandServiceTest {
         String response = commandService.handleCommand(chatId, "/unknown");
 
         assertThat(response)
-            .as("Ответ должен содержать сообщение о неизвестной команде")
-            .contains("Неизвестная команда")
-            .contains("/help");
+                .as("Ответ должен содержать сообщение о неизвестной команде")
+                .contains("Неизвестная команда")
+                .contains("/help");
     }
 }

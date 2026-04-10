@@ -6,9 +6,14 @@ import java.util.Optional;
 
 public interface JdbcChatRepository {
     void save(Chat chat);
+
     Optional<Chat> findById(Long id);
+
     Optional<Chat> findByIdWithLinks(Long id);
+
     void deleteById(Long id);
+
     boolean existsById(Long id);
+
     List<Chat> findAll();
 }

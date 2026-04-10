@@ -35,35 +35,35 @@ public class LinkService {
 
     public ReturningLinkResponse trackLink(TrackLinkRequest request) {
         log.atInfo()
-            .setMessage("Начало отслеживания ссылки")
-            .addKeyValue("link", request.link())
-            .addKeyValue("chatId", request.chatId())
-            .log();
+                .setMessage("Начало отслеживания ссылки")
+                .addKeyValue("link", request.link())
+                .addKeyValue("chatId", request.chatId())
+                .log();
 
         ValidationResult validationResult = validationService.validateLink(request.link());
 
         if (!validationResult.isValid()) {
             log.atWarn()
-                .setMessage("Не валидный формат ссылки")
-                .addKeyValue("link", request.link())
-                .log();
+                    .setMessage("Не валидный формат ссылки")
+                    .addKeyValue("link", request.link())
+                    .log();
             throw new UnsupportedLinkException(request.link());
         }
 
         if (!linkCheckerService.doesLinkExists(request.link())) {
             log.atWarn()
-                .setMessage("Ссылка не существует или недоступна")
-                .addKeyValue("link", request.link())
-                .log();
+                    .setMessage("Ссылка не существует или недоступна")
+                    .addKeyValue("link", request.link())
+                    .log();
             throw new LinkNotExistsOrInaccessibleException(request.link());
         }
 
         Chat chat = chatRepository
-            .findByIdWithLinks(request.chatId())
-            .orElseThrow(() -> new ChatNotFoundException(request.chatId().toString()));
+                .findByIdWithLinks(request.chatId())
+                .orElseThrow(() -> new ChatNotFoundException(request.chatId().toString()));
 
         boolean alreadyTracked =
-            chat.getLinks().stream().anyMatch(link -> link.getUrl().equals(request.link()));
+                chat.getLinks().stream().anyMatch(link -> link.getUrl().equals(request.link()));
 
         if (alreadyTracked) {
             throw new LinkAlreadyExistsException("Ссылка уже отслеживается: " + request.link());
@@ -91,7 +91,6 @@ public class LinkService {
             linkRepository.save(link);
         }
 
-
         List<Link> chatLinks = new ArrayList<>(chat.getLinks());
         chatLinks.add(link);
         chat.setLinks(chatLinks);
@@ -99,28 +98,28 @@ public class LinkService {
         updateChatInRepository(chat);
 
         log.atInfo()
-            .setMessage("Операция отслеживания успешно прошла для")
-            .addKeyValue("link", request.link())
-            .addKeyValue("chatId", request.chatId())
-            .log();
+                .setMessage("Операция отслеживания успешно прошла для")
+                .addKeyValue("link", request.link())
+                .addKeyValue("chatId", request.chatId())
+                .log();
         return new ReturningLinkResponse(link.getId(), link.getUrl(), link.getTags());
     }
 
     public ReturningLinkResponse untrackLink(UntrackLinkRequest request) {
         log.atInfo()
-            .setMessage("Начало прекращения отслеживания ссылки")
-            .addKeyValue("link", request.link())
-            .addKeyValue("chatId", request.chatId())
-            .log();
+                .setMessage("Начало прекращения отслеживания ссылки")
+                .addKeyValue("link", request.link())
+                .addKeyValue("chatId", request.chatId())
+                .log();
 
         Chat chat = chatRepository
-            .findById(request.chatId())
-            .orElseThrow(() -> new ChatNotFoundException(request.chatId().toString()));
+                .findById(request.chatId())
+                .orElseThrow(() -> new ChatNotFoundException(request.chatId().toString()));
 
         Link linkToRemove = chat.getLinks().stream()
-            .filter(link -> link.getUrl().equals(request.link()))
-            .findFirst()
-            .orElseThrow(() -> new LinkNotFoundException(request.link()));
+                .filter(link -> link.getUrl().equals(request.link()))
+                .findFirst()
+                .orElseThrow(() -> new LinkNotFoundException(request.link()));
 
         List<Link> updatedLinks = new ArrayList<>(chat.getLinks());
         updatedLinks.remove(linkToRemove);
@@ -129,36 +128,36 @@ public class LinkService {
         updateChatInRepository(chat);
 
         boolean linkUsedByOtherChats = chatRepository.findAll().stream().anyMatch(c -> c.getLinks().stream()
-            .anyMatch(link -> link.getUrl().equals(request.link())));
+                .anyMatch(link -> link.getUrl().equals(request.link())));
 
         if (!linkUsedByOtherChats) {
             linkRepository.delete(linkToRemove);
             log.atInfo()
-                .setMessage("В репозитории больше нет ссылки")
-                .addKeyValue("link", request.link())
-                .log();
+                    .setMessage("В репозитории больше нет ссылки")
+                    .addKeyValue("link", request.link())
+                    .log();
         }
 
         log.atInfo()
-            .setMessage("Операция прекращения отслеживания успешно прошла для")
-            .addKeyValue("link", request.link())
-            .addKeyValue("chatId", request.chatId())
-            .log();
+                .setMessage("Операция прекращения отслеживания успешно прошла для")
+                .addKeyValue("link", request.link())
+                .addKeyValue("chatId", request.chatId())
+                .log();
         return new ReturningLinkResponse(linkToRemove.getId(), linkToRemove.getUrl(), linkToRemove.getTags());
     }
 
     public List<ReturningLinkResponse> listLinks(Long chatId) {
         log.atInfo()
-            .setMessage("Начало поиска ссылок для чата с номером")
-            .addKeyValue("chatId", chatId)
-            .log();
+                .setMessage("Начало поиска ссылок для чата с номером")
+                .addKeyValue("chatId", chatId)
+                .log();
 
         Optional<Chat> chatOpt = chatRepository.findByIdWithLinks(chatId);
         if (chatOpt.isEmpty()) {
             log.atDebug()
-                .setMessage("Не найдено: ")
-                .addKeyValue("chatId", chatId)
-                .log();
+                    .setMessage("Не найдено: ")
+                    .addKeyValue("chatId", chatId)
+                    .log();
             return List.of();
         }
 
@@ -170,10 +169,10 @@ public class LinkService {
         }
 
         log.atInfo()
-            .setMessage("Возвращено ссылок для чата")
-            .addKeyValue("count", returningLinks.size())
-            .addKeyValue("chatId", chatId)
-            .log();
+                .setMessage("Возвращено ссылок для чата")
+                .addKeyValue("count", returningLinks.size())
+                .addKeyValue("chatId", chatId)
+                .log();
         return returningLinks;
     }
 

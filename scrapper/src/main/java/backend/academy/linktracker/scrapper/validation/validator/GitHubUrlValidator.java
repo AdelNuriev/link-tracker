@@ -4,10 +4,10 @@ import backend.academy.linktracker.scrapper.properties.ValidationProperties;
 import backend.academy.linktracker.scrapper.validation.GitHubUrl;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import java.util.regex.Pattern;
 
 @Slf4j
 @Component
@@ -22,18 +22,20 @@ public class GitHubUrlValidator implements ConstraintValidator<GitHubUrl, String
             return true;
         }
 
-        boolean isValid = Pattern.compile(properties.getGithub().getUrlPattern()).matcher(url).matches();
+        boolean isValid = Pattern.compile(properties.getGithub().getUrlPattern())
+                .matcher(url)
+                .matches();
 
         if (!isValid) {
             log.atWarn()
-                .setMessage("Невалидное GitHub формат ссылки")
-                .addKeyValue("link", url)
-                .log();
+                    .setMessage("Невалидное GitHub формат ссылки")
+                    .addKeyValue("link", url)
+                    .log();
 
             context.disableDefaultConstraintViolation();
-            context.buildConstraintViolationWithTemplate("Некорректный GitHub URL. Ожидается: " +
-                properties.getGithub().getExampleUrl()
-            ).addConstraintViolation();
+            context.buildConstraintViolationWithTemplate("Некорректный GitHub URL. Ожидается: "
+                            + properties.getGithub().getExampleUrl())
+                    .addConstraintViolation();
         }
 
         return isValid;

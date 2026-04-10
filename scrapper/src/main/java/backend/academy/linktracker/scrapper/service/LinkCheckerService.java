@@ -20,17 +20,17 @@ public class LinkCheckerService {
 
     public OffsetDateTime checkForUpdates(String url) {
         log.atDebug()
-            .setMessage("Проверка на обновления ссылки")
-            .addKeyValue("link", url)
-            .log();
+                .setMessage("Проверка на обновления ссылки")
+                .addKeyValue("link", url)
+                .log();
 
         ValidationResult validationResult = validationService.validateLink(url);
 
         if (!validationResult.isValid()) {
             log.atWarn()
-                .setMessage("Сбой в валидации ссылки")
-                .addKeyValue("errorMessage", validationResult.getErrorMessage())
-                .log();
+                    .setMessage("Сбой в валидации ссылки")
+                    .addKeyValue("errorMessage", validationResult.getErrorMessage())
+                    .log();
             return null;
         }
 
@@ -44,19 +44,19 @@ public class LinkCheckerService {
             }
 
             log.atInfo()
-                .setMessage("Получено из GitHub - ")
-                .addKeyValue("owner", owner)
-                .addKeyValue("repository", repo)
-                .log();
+                    .setMessage("Получено из GitHub - ")
+                    .addKeyValue("owner", owner)
+                    .addKeyValue("repository", repo)
+                    .log();
 
             if (owner != null && repo != null) {
                 Optional<OffsetDateTime> lastUpdate = gitHubClient.fetchLastUpdate(owner, repo);
                 return lastUpdate.orElse(null);
             } else {
                 log.atWarn()
-                    .setMessage("Не удалось вытащить владельца или репозитория из ссылки GitHub")
-                    .addKeyValue("link", url)
-                    .log();
+                        .setMessage("Не удалось вытащить владельца или репозитория из ссылки GitHub")
+                        .addKeyValue("link", url)
+                        .log();
                 return null;
             }
 
@@ -69,23 +69,23 @@ public class LinkCheckerService {
 
             if (questionId != null) {
                 log.atInfo()
-                    .setMessage("Получено из StackOverflow - ")
-                    .addKeyValue("questionId", questionId)
-                    .log();
+                        .setMessage("Получено из StackOverflow - ")
+                        .addKeyValue("questionId", questionId)
+                        .log();
                 Optional<OffsetDateTime> lastUpdate = stackOverflowClient.fetchLastUpdate(questionId);
                 return lastUpdate.orElse(null);
             } else {
                 log.atWarn()
-                    .setMessage("Не удалось вытащить владельца или репозитория из ссылки StackOverflow")
-                    .addKeyValue("link", url)
-                    .log();
+                        .setMessage("Не удалось вытащить владельца или репозитория из ссылки StackOverflow")
+                        .addKeyValue("link", url)
+                        .log();
                 return null;
             }
         } else {
             log.atWarn()
-                .setMessage("Неподдерживаемая ссылка")
-                .addKeyValue("link", url)
-                .log();
+                    .setMessage("Неподдерживаемая ссылка")
+                    .addKeyValue("link", url)
+                    .log();
         }
 
         return null;
@@ -101,8 +101,8 @@ public class LinkCheckerService {
         if (result.isGitHub()) {
             String owner = result.getOwner() != null ? result.getOwner() : validationService.extractGitHubOwner(url);
             String repository = result.getRepository() != null
-                ? result.getRepository()
-                : validationService.extractGitHubRepository(url);
+                    ? result.getRepository()
+                    : validationService.extractGitHubRepository(url);
 
             if (owner != null && repository != null) {
                 return gitHubClient.isRepositoryExist(owner, repository);
@@ -110,7 +110,7 @@ public class LinkCheckerService {
 
         } else if (result.isStackOverflow()) {
             Long questionId =
-                result.getQuestionId() != null ? result.getQuestionId() : validationService.extractQuestionId(url);
+                    result.getQuestionId() != null ? result.getQuestionId() : validationService.extractQuestionId(url);
 
             if (questionId != null) {
                 return stackOverflowClient.isQuestionExist(questionId);

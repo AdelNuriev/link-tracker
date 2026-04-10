@@ -4,12 +4,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.OffsetDateTime;
 
 public record GitHubRepositoryResponse(
-    @JsonProperty("id") Long id,
+        @JsonProperty("id") Long id,
 
-    @JsonProperty("name") String name,
+        @JsonProperty("name") String name,
 
-    @JsonProperty("full_name") String fullName,
+        @JsonProperty("full_name") String fullName,
 
-    @JsonProperty("updated_at") OffsetDateTime updatedAt,
+        @JsonProperty("updated_at") OffsetDateTime updatedAt,
 
-    @JsonProperty("pushed_at") OffsetDateTime pushedAt) {}
+        @JsonProperty("pushed_at") OffsetDateTime pushedAt) {}

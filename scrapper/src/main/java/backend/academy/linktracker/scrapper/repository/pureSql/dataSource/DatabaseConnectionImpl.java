@@ -1,12 +1,11 @@
 package backend.academy.linktracker.scrapper.repository.pureSql.dataSource;
 
 import backend.academy.linktracker.scrapper.exceptions.DriverNotFoundException;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 @Component
 public class DatabaseConnectionImpl implements DatabaseConnection {
@@ -16,9 +15,9 @@ public class DatabaseConnectionImpl implements DatabaseConnection {
     private final String password;
 
     public DatabaseConnectionImpl(
-        @Value("${spring.datasource.url}") String url,
-        @Value("${spring.datasource.username}") String user,
-        @Value("${spring.datasource.password}") String password) {
+            @Value("${spring.datasource.url}") String url,
+            @Value("${spring.datasource.username}") String user,
+            @Value("${spring.datasource.password}") String password) {
         this.url = url;
         this.user = user;
         this.password = password;

@@ -32,14 +32,14 @@ class UrlValidatorTest {
 
     @ParameterizedTest(name = "Валидный URL: {0}")
     @ValueSource(
-        strings = {
-            "https://github.com/user/repo",
-            "http://github.com/user/repo",
-            "https://stackoverflow.com/questions/12345",
-            "https://www.github.com/user/repo",
-            "https://github.com/user/repo.git",
-            "https://github.com:8080/user/repo"
-        })
+            strings = {
+                "https://github.com/user/repo",
+                "http://github.com/user/repo",
+                "https://stackoverflow.com/questions/12345",
+                "https://www.github.com/user/repo",
+                "https://github.com/user/repo.git",
+                "https://github.com:8080/user/repo"
+            })
     @DisplayName("Валидные URL должны проходить проверку")
     void testValidUrls(String url) {
         boolean result = validator.isValid(url, null);

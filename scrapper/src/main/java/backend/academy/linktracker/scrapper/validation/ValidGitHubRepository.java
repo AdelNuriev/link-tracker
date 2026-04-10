@@ -13,5 +13,6 @@ public @interface ValidGitHubRepository {
     String message() default "Некорректное имя владельца или репозитория GitHub";
 
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }
