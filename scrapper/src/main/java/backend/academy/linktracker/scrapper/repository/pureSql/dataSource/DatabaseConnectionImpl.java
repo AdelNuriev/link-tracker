@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
-public class DatabaseConnectionImpl implements DatabaseConnection {
+public final class DatabaseConnectionImpl implements DatabaseConnection {
 
     private final String url;
     private final String user;
