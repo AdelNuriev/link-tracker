@@ -73,7 +73,7 @@ public class LinkService {
         Link link;
 
         if (existingLink.isPresent()) {
-            link = existingLink.get();
+            link = existingLink.orElseThrow();
             if (request.tags() != null) {
                 link.setTags(request.tags());
             }
