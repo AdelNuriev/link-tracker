@@ -2,12 +2,15 @@ package backend.academy.linktracker.scrapper.repository.pureSql;
 
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.model.Link;
+import backend.academy.linktracker.scrapper.model.LinkType;
 import backend.academy.linktracker.scrapper.repository.pureSql.dataSource.DatabaseConnection;
 import java.sql.*;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -44,29 +47,11 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
         WHERE c.id = ?
         """;
 
-    private static final String DELETE_BY_ID_QUERY = """
-        DELETE FROM chats WHERE id = ?
-        """;
-
-    private static final String EXISTS_BY_ID_QUERY = """
-        SELECT COUNT(*) FROM chats WHERE id = ?
-        """;
-
-    private static final String FIND_ALL_QUERY = """
-        SELECT id, title, created_at, updated_at
-        FROM chats
-        ORDER BY id
-        """;
-
-    private static final String INSERT_CHAT_LINK_QUERY = """
-        INSERT INTO chat_links (chat_id, link_id, created_at)
-        VALUES (?, ?, ?)
-        ON CONFLICT DO NOTHING
-        """;
-
-    private static final String DELETE_CHAT_LINKS_QUERY = """
-        DELETE FROM chat_links WHERE chat_id = ?
-        """;
+    private static final String DELETE_BY_ID_QUERY = "DELETE FROM chats WHERE id = ?";
+    private static final String EXISTS_BY_ID_QUERY = "SELECT COUNT(*) FROM chats WHERE id = ?";
+    private static final String FIND_ALL_QUERY = "SELECT id, title, created_at, updated_at FROM chats ORDER BY id";
+    private static final String INSERT_CHAT_LINK_QUERY = "INSERT INTO chat_links (chat_id, link_id, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING";
+    private static final String DELETE_CHAT_LINKS_QUERY = "DELETE FROM chat_links WHERE chat_id = ?";
 
     public JdbcChatRepositoryImpl(DatabaseConnection databaseConnection, JdbcLinkRepository linkRepository) {
         this.databaseConnection = databaseConnection;
@@ -76,13 +61,12 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public void save(Chat chat) {
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
 
             statement.setLong(1, chat.getId());
             statement.setString(2, chat.getTitle());
             statement.setTimestamp(3, Timestamp.from(chat.getCreatedAt().toInstant()));
             statement.setTimestamp(4, Timestamp.from(chat.getUpdatedAt().toInstant()));
-
             statement.executeUpdate();
 
             if (chat.getLinks() != null && !chat.getLinks().isEmpty()) {
@@ -90,98 +74,89 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
             }
 
             log.debug("Чат {} успешно сохранен", chat.getId());
-
         } catch (SQLException e) {
-            log.error("Ошибка при сохранении чата: {}", chat.getId(), e);
-            throw new RuntimeException("Error saving chat", e);
+            log.error("Ошибка при сохранении чата {}", chat.getId(), e);
+            throw new RuntimeException("Ошибка сохранения чата", e);
         }
     }
 
     @Override
     public Optional<Chat> findById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
-            ResultSet resultSet = statement.executeQuery();
+            ResultSet rs = statement.executeQuery();
 
-            if (resultSet.next()) {
-                Chat chat = mapResultSetToChat(resultSet);
+            if (rs.next()) {
+                Chat chat = mapResultSetToChat(rs);
                 chat.setLinks(new ArrayList<>(linkRepository.findLinksByChatId(id)));
                 return Optional.of(chat);
             }
             return Optional.empty();
-
         } catch (SQLException e) {
-            log.error("Ошибка при поиске чата по id: {}", id, e);
-            throw new RuntimeException("Error finding chat by id", e);
+            log.error("Ошибка при поиске чата по id {}", id, e);
+            throw new RuntimeException("Ошибка поиска чата", e);
         }
     }
 
     @Override
     public Optional<Chat> findByIdWithLinks(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_WITH_LINKS_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_WITH_LINKS_QUERY)) {
 
             statement.setLong(1, id);
-            ResultSet resultSet = statement.executeQuery();
+            ResultSet rs = statement.executeQuery();
 
             Chat chat = null;
-            java.util.Map<Long, Link> linksMap = new java.util.HashMap<>();
+            Map<Long, Link> linksMap = new LinkedHashMap<>();
 
-            while (resultSet.next()) {
+            while (rs.next()) {
                 if (chat == null) {
-                    chat = mapResultSetToChat(resultSet);
+                    chat = mapResultSetToChat(rs);
                     chat.setLinks(new ArrayList<>());
                 }
 
-                Long linkId = resultSet.getLong("link_id");
+                Long linkId = rs.getLong("link_id");
                 if (linkId != 0 && !linksMap.containsKey(linkId)) {
-                    Link link = mapResultSetToLink(resultSet);
+                    Link link = mapResultSetToLink(rs);
                     linksMap.put(linkId, link);
                     chat.getLinks().add(link);
                 }
             }
 
             return Optional.ofNullable(chat);
-
         } catch (SQLException e) {
-            log.error("Ошибка при поиске чата с ссылками по id: {}", id, e);
-            throw new RuntimeException("Error finding chat with links by id", e);
+            log.error("Ошибка при поиске чата с ссылками по id {}", id, e);
+            throw new RuntimeException("Ошибка поиска чата с ссылками", e);
         }
     }
 
     @Override
     public void deleteById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(DELETE_BY_ID_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(DELETE_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
             statement.executeUpdate();
             log.debug("Чат {} успешно удален", id);
-
         } catch (SQLException e) {
-            log.error("Ошибка при удалении чата: {}", id, e);
-            throw new RuntimeException("Error deleting chat", e);
+            log.error("Ошибка при удалении чата {}", id, e);
+            throw new RuntimeException("Ошибка удаления чата", e);
         }
     }
 
     @Override
     public boolean existsById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(EXISTS_BY_ID_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(EXISTS_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
-            ResultSet resultSet = statement.executeQuery();
-
-            if (resultSet.next()) {
-                return resultSet.getInt(1) > 0;
-            }
-            return false;
-
+            ResultSet rs = statement.executeQuery();
+            return rs.next() && rs.getInt(1) > 0;
         } catch (SQLException e) {
-            log.error("Ошибка при проверке существования чата: {}", id, e);
-            throw new RuntimeException("Error checking chat existence", e);
+            log.error("Ошибка при проверке существования чата {}", id, e);
+            throw new RuntimeException("Ошибка проверки существования чата", e);
         }
     }
 
@@ -189,64 +164,57 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     public List<Chat> findAll() {
         List<Chat> chats = new ArrayList<>();
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(FIND_ALL_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(FIND_ALL_QUERY)) {
 
-            ResultSet resultSet = statement.executeQuery();
-
-            while (resultSet.next()) {
-                Chat chat = mapResultSetToChat(resultSet);
+            ResultSet rs = statement.executeQuery();
+            while (rs.next()) {
+                Chat chat = mapResultSetToChat(rs);
                 chat.setLinks(new ArrayList<>(linkRepository.findLinksByChatId(chat.getId())));
                 chats.add(chat);
             }
             return chats;
-
         } catch (SQLException e) {
             log.error("Ошибка при получении всех чатов", e);
-            throw new RuntimeException("Error finding all chats", e);
+            throw new RuntimeException("Ошибка получения всех чатов", e);
         }
     }
 
     private void saveChatLinks(Connection connection, Chat chat) throws SQLException {
-        deleteChatLinks(connection, chat.getId());
+        try (PreparedStatement stmt = connection.prepareStatement(DELETE_CHAT_LINKS_QUERY)) {
+            stmt.setLong(1, chat.getId());
+            stmt.executeUpdate();
+        }
 
-        try (PreparedStatement statement = connection.prepareStatement(INSERT_CHAT_LINK_QUERY)) {
+        try (PreparedStatement stmt = connection.prepareStatement(INSERT_CHAT_LINK_QUERY)) {
             for (Link link : chat.getLinks()) {
-                statement.setLong(1, chat.getId());
-                statement.setLong(2, link.getId());
-                statement.setTimestamp(3, Timestamp.from(OffsetDateTime.now().toInstant()));
-                statement.addBatch();
+                stmt.setLong(1, chat.getId());
+                stmt.setLong(2, link.getId());
+                stmt.setTimestamp(3, Timestamp.from(OffsetDateTime.now().toInstant()));
+                stmt.addBatch();
             }
-            statement.executeBatch();
+            stmt.executeBatch();
         }
     }
 
-    private void deleteChatLinks(Connection connection, Long chatId) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(DELETE_CHAT_LINKS_QUERY)) {
-            statement.setLong(1, chatId);
-            statement.executeUpdate();
-        }
-    }
-
-    private Chat mapResultSetToChat(ResultSet resultSet) throws SQLException {
+    private Chat mapResultSetToChat(ResultSet rs) throws SQLException {
         Chat chat = new Chat();
-        chat.setId(resultSet.getLong("id"));
-        chat.setTitle(resultSet.getString("title"));
-        chat.setCreatedAt(resultSet.getTimestamp("created_at").toInstant().atOffset(ZoneOffset.UTC));
-        chat.setUpdatedAt(resultSet.getTimestamp("updated_at").toInstant().atOffset(ZoneOffset.UTC));
+        chat.setId(rs.getLong("id"));
+        chat.setTitle(rs.getString("title"));
+        chat.setCreatedAt(rs.getTimestamp("created_at").toInstant().atOffset(ZoneOffset.UTC));
+        chat.setUpdatedAt(rs.getTimestamp("updated_at").toInstant().atOffset(ZoneOffset.UTC));
         return chat;
     }
 
-    private Link mapResultSetToLink(ResultSet resultSet) throws SQLException {
+    private Link mapResultSetToLink(ResultSet rs) throws SQLException {
         Link link = new Link();
-        link.setId(resultSet.getLong("link_id"));
-        link.setUrl(resultSet.getString("url"));
-        link.setType(backend.academy.linktracker.scrapper.model.LinkType.valueOf(resultSet.getString("type")));
-        link.setCheckedAt(resultSet.getTimestamp("checked_at").toInstant().atOffset(ZoneOffset.UTC));
-        if (resultSet.getTimestamp("link_updated_at") != null) {
-            link.setUpdatedAt(
-                    resultSet.getTimestamp("link_updated_at").toInstant().atOffset(ZoneOffset.UTC));
+        link.setId(rs.getLong("link_id"));
+        link.setUrl(rs.getString("url"));
+        link.setType(LinkType.valueOf(rs.getString("type")));
+        link.setCheckedAt(rs.getTimestamp("checked_at").toInstant().atOffset(ZoneOffset.UTC));
+        if (rs.getTimestamp("link_updated_at") != null) {
+            link.setUpdatedAt(rs.getTimestamp("link_updated_at").toInstant().atOffset(ZoneOffset.UTC));
         }
-        link.setCreatedAt(resultSet.getTimestamp("link_created_at").toInstant().atOffset(ZoneOffset.UTC));
+        link.setCreatedAt(rs.getTimestamp("link_created_at").toInstant().atOffset(ZoneOffset.UTC));
         return link;
     }
 }

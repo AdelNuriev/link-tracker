@@ -38,12 +38,11 @@ public class UrlValidator implements ConstraintValidator<ValidUrl, String> {
                 return false;
             }
 
-            if (!allowLocalhost) {
+            if (!allowLocalhost && (host.equals("localhost") || host.equals("127.0.0.1"))) {
                 return false;
             }
 
             return allowIp || !host.matches("^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}$");
-
         } catch (MalformedURLException | URISyntaxException e) {
             return false;
         }

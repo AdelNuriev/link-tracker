@@ -13,9 +13,9 @@ public class PureSqlConfiguration {
 
     @Bean
     public DatabaseConnection databaseConnection(
-            @Value("${spring.datasource.url}") String url,
-            @Value("${spring.datasource.username}") String username,
-            @Value("${spring.datasource.password}") String password) {
+        @Value("${spring.datasource.url}") String url,
+        @Value("${spring.datasource.username}") String username,
+        @Value("${spring.datasource.password}") String password) {
         return new DatabaseConnectionImpl(url, username, password);
     }
 }

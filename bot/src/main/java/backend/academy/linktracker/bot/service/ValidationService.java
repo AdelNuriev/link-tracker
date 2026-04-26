@@ -20,61 +20,34 @@ public class ValidationService {
     public <T> void validateAndThrow(T object) throws ValidationException {
         Set<ConstraintViolation<T>> violations = validator.validate(object);
         if (!violations.isEmpty()) {
-            String message = getMessage(violations);
+            String message = violations.stream()
+                .map(ConstraintViolation::getMessage)
+                .collect(Collectors.joining("\n"));
 
-            log.atError()
-                    .setMessage("Валидация засбоила для объекта")
-                    .addKeyValue("object", object.getClass().getSimpleName())
-                    .addKeyValue("message", message)
-                    .log();
-            log.atDebug()
-                    .setMessage("Детали невалидного объекта")
-                    .addKeyValue("object", object)
-                    .log();
-
+            log.error("Ошибка валидации объекта без деталей {}: {}", object.getClass().getSimpleName(), message);
             throw new ValidationException(message);
         }
 
-        log.atDebug()
-                .setMessage("Валидация прошла для объекта")
-                .addKeyValue("object", object.getClass().getSimpleName())
-                .log();
+        log.debug("Валидация объекта {} успешно пройдена без деталей", object.getClass().getSimpleName());
     }
 
     public <T> ValidationResult validateWithDetails(T object) {
         Set<ConstraintViolation<T>> violations = validator.validate(object);
 
         if (!violations.isEmpty()) {
-            String message = getMessage(violations);
-            String detailedMessage = getDetailedMessage(violations);
+            String message = violations.stream()
+                .map(ConstraintViolation::getMessage)
+                .collect(Collectors.joining("\n"));
 
-            log.atError()
-                    .setMessage("Валидация засбоила для объекта с детальным сообщением")
-                    .addKeyValue("object", object.getClass().getSimpleName())
-                    .addKeyValue("message", detailedMessage)
-                    .log();
-            log.atDebug()
-                    .setMessage("Детали обработанного невалидного объекта")
-                    .addKeyValue("object", object)
-                    .log();
+            String detailedMessage = violations.stream()
+                .map(v -> String.format("Поле '%s': %s", v.getPropertyPath(), v.getMessage()))
+                .collect(Collectors.joining("\n"));
 
+            log.error("Ошибка валидации объекта {}: {}", object.getClass().getSimpleName(), detailedMessage);
             return ValidationResult.invalid(message, detailedMessage);
         }
 
-        log.atDebug()
-                .setMessage("Валидация прошла успешно для объекта")
-                .addKeyValue("object", object.getClass().getSimpleName())
-                .log();
+        log.debug("Валидация объекта {} успешно пройдена", object.getClass().getSimpleName());
         return ValidationResult.valid();
-    }
-
-    private <T> String getMessage(Set<ConstraintViolation<T>> violations) {
-        return violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining("\n"));
-    }
-
-    private <T> String getDetailedMessage(Set<ConstraintViolation<T>> violations) {
-        return violations.stream()
-                .map(v -> String.format("Поле '%s': %s", v.getPropertyPath(), v.getMessage()))
-                .collect(Collectors.joining("\n"));
     }
 }

@@ -77,7 +77,6 @@ public class LinkService {
             if (request.tags() != null) {
                 link.setTags(request.tags());
             }
-            linkRepository.save(link);
         } else {
             List<String> tags = request.tags() != null ? request.tags() : new ArrayList<>();
             link = new Link();
@@ -87,9 +86,9 @@ public class LinkService {
             link.setTags(tags);
             link.setCheckedAt(OffsetDateTime.now());
             link.setUpdatedAt(OffsetDateTime.now());
-            linkRepository.save(link);
-            linkRepository.save(link);
         }
+
+        linkRepository.save(link);
 
         List<Link> chatLinks = new ArrayList<>(chat.getLinks());
         chatLinks.add(link);

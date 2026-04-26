@@ -7,6 +7,6 @@ public class LinkAlreadyExistsException extends RuntimeException {
     private static final long serialVersionUID = 1L;
 
     public LinkAlreadyExistsException(String link) {
-        super("Link already exists" + link);
+        super("Ссылка уже существует: " + link);
     }
 }

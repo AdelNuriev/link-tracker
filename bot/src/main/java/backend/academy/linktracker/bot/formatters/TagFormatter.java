@@ -21,9 +21,9 @@ public class TagFormatter {
         }
 
         return Arrays.stream(tagsInput.split(","))
-                .map(String::trim)
-                .filter(tag -> !tag.isEmpty())
-                .map(String::toLowerCase)
-                .collect(Collectors.toList());
+            .map(String::trim)
+            .filter(tag -> !tag.isEmpty())
+            .map(String::toLowerCase)
+            .collect(Collectors.toList());
     }
 }

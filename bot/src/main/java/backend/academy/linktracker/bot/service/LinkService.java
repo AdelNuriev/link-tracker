@@ -4,8 +4,10 @@ import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.dto.ReturningLinkResponse;
 import backend.academy.linktracker.bot.dto.TrackLinkRequest;
 import backend.academy.linktracker.bot.dto.UntrackLinkRequest;
+import backend.academy.linktracker.bot.exceptions.BotServiceException;
+import backend.academy.linktracker.bot.exceptions.LinkAlreadyExistsException;
+import backend.academy.linktracker.bot.exceptions.LinkNotFoundException;
 import java.util.List;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,65 +21,44 @@ public class LinkService {
     private final ScrapperClient scrapperClient;
 
     public void trackLink(Long chatId, String url, List<String> tags) {
-        executeWithLogging(
-                () -> scrapperClient.trackLink(new TrackLinkRequest(chatId, url, tags)),
-                "Сбой в отслеживание ссылки в чате",
-                url,
-                chatId,
-                null);
+        try {
+            scrapperClient.trackLink(new TrackLinkRequest(chatId, url, tags));
+        } catch (LinkAlreadyExistsException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Не удалось начать отслеживание ссылки {} для чата {}", url, chatId, e);
+            throw new BotServiceException("Ошибка при отслеживании ссылки", e);
+        }
     }
 
     public void untrackLink(Long chatId, String url) {
-        executeWithLogging(
-                () -> scrapperClient.untrackLink(new UntrackLinkRequest(chatId, url)),
-                "Сбой в прекращении отслеживания ссылки для чата",
-                url,
-                chatId,
-                null);
+        try {
+            scrapperClient.untrackLink(new UntrackLinkRequest(chatId, url));
+        } catch (LinkNotFoundException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Не удалось прекратить отслеживание ссылки {} для чата {}", url, chatId, e);
+            throw new BotServiceException("Ошибка при прекращении отслеживания ссылки", e);
+        }
     }
 
     public List<ReturningLinkResponse> getAllLinks(Long chatId) {
-        return executeWithLogging(
-                () -> scrapperClient.listLinks(chatId),
-                "Сбой в получении всех ссылок для чата",
-                null,
-                chatId,
-                List.of());
+        try {
+            return scrapperClient.listLinks(chatId);
+        } catch (Exception e) {
+            log.error("Не удалось получить ссылки для чата {}", chatId, e);
+            throw new BotServiceException("Ошибка при получении ссылок", e);
+        }
     }
 
     public List<ReturningLinkResponse> getLinksByTag(Long chatId, String tag) {
         try {
             return getAllLinks(chatId).stream()
-                    .filter(link -> link.tags() != null && link.tags().contains(tag))
-                    .collect(Collectors.toList());
-        } catch (RuntimeException e) {
-            log.atError()
-                    .setMessage("Сбой в получении всех ссылок по тегу для чата")
-                    .addKeyValue("tag", tag)
-                    .addKeyValue("chatId", chatId)
-                    .setCause(e)
-                    .log();
+                .filter(link -> link.tags() != null && link.tags().contains(tag))
+                .collect(Collectors.toList());
+        } catch (Exception e) {
+            log.error("Не удалось получить ссылки по тегу {} для чата {}", tag, chatId, e);
             return List.of();
         }
-    }
-
-    private <T> T executeWithLogging(Supplier<T> action, String message, String url, Long chatId, T defaultValue) {
-        try {
-            return action.get();
-        } catch (RuntimeException e) {
-            logError(message, url, chatId, e);
-            return defaultValue;
-        }
-    }
-
-    private void logError(String message, String url, Long chatId, Exception e) {
-        var logBuilder =
-                log.atError().setMessage(message).addKeyValue("chatId", chatId).setCause(e);
-
-        if (url != null) {
-            logBuilder = logBuilder.addKeyValue("url", url);
-        }
-
-        logBuilder.log();
     }
 }

@@ -29,8 +29,7 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         """;
 
     private static final String FIND_BY_CHAT_ID_QUERY = """
-        SELECT l.id, l.url, l.type, l.checked_at, l.updated_at, l.created_at,
-               lt.tag
+        SELECT l.id, l.url, l.type, l.checked_at, l.updated_at, l.created_at, lt.tag
         FROM links l
         JOIN chat_links cl ON l.id = cl.link_id
         LEFT JOIN link_tags lt ON l.id = lt.link_id
@@ -46,8 +45,7 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         """;
 
     private static final String FIND_BY_CHAT_AND_TAG_QUERY = """
-        SELECT l.id, l.url, l.type, l.checked_at, l.updated_at, l.created_at,
-               lt.tag
+        SELECT l.id, l.url, l.type, l.checked_at, l.updated_at, l.created_at, lt.tag
         FROM links l
         JOIN chat_links cl ON l.id = cl.link_id
         JOIN link_tags lt ON l.id = lt.link_id
@@ -55,28 +53,9 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         ORDER BY l.id
         """;
 
-    private static final String UPDATE_QUERY = """
-        UPDATE links
-        SET url = ?, type = ?::varchar, checked_at = ?, updated_at = ?
-        WHERE id = ?
-        """;
-
-    private static final String DELETE_QUERY = """
-        DELETE FROM links WHERE id = ?
-        """;
-
-    private static final String INSERT_TAG_QUERY = """
-        INSERT INTO link_tags (link_id, tag) VALUES (?, ?)
-        ON CONFLICT DO NOTHING
-        """;
-
-    private static final String DELETE_TAGS_QUERY = """
-        DELETE FROM link_tags WHERE link_id = ?
-        """;
-
-    private static final String FIND_TAGS_QUERY = """
-        SELECT tag FROM link_tags WHERE link_id = ?
-        """;
+    private static final String DELETE_QUERY = "DELETE FROM links WHERE id = ?";
+    private static final String INSERT_TAG_QUERY = "INSERT INTO link_tags (link_id, tag) VALUES (?, ?) ON CONFLICT DO NOTHING";
+    private static final String FIND_TAGS_QUERY = "SELECT tag FROM link_tags WHERE link_id = ?";
 
     public JdbcLinkRepositoryImpl(DatabaseConnection databaseConnection) {
         this.databaseConnection = databaseConnection;
@@ -85,51 +64,45 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
     @Override
     public Long save(Link link) {
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
 
             statement.setString(1, link.getUrl());
             statement.setString(2, link.getType().name());
             statement.setTimestamp(3, Timestamp.from(link.getCheckedAt().toInstant()));
-            statement.setTimestamp(
-                    4,
-                    link.getUpdatedAt() != null
-                            ? Timestamp.from(link.getUpdatedAt().toInstant())
-                            : null);
+            statement.setTimestamp(4, link.getUpdatedAt() != null ? Timestamp.from(link.getUpdatedAt().toInstant()) : null);
             statement.setTimestamp(5, Timestamp.from(link.getCreatedAt().toInstant()));
 
-            ResultSet resultSet = statement.executeQuery();
-            if (resultSet.next()) {
-                Long id = resultSet.getLong("id");
+            ResultSet rs = statement.executeQuery();
+            if (rs.next()) {
+                Long id = rs.getLong("id");
                 link.setId(id);
                 saveTags(connection, id, link.getTags());
                 return id;
             }
-            throw new SQLException("Link creation failed");
-
+            throw new SQLException("Не удалось создать ссылку");
         } catch (SQLException e) {
-            log.error("Ошибка при сохранении ссылки: {}", link.getUrl(), e);
-            throw new RuntimeException("Error saving link", e);
+            log.error("Ошибка при сохранении ссылки {}", link.getUrl(), e);
+            throw new RuntimeException("Ошибка сохранения ссылки", e);
         }
     }
 
     @Override
     public Optional<Link> findByUrl(String url) {
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(FIND_BY_URL_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(FIND_BY_URL_QUERY)) {
 
             statement.setString(1, url);
-            ResultSet resultSet = statement.executeQuery();
+            ResultSet rs = statement.executeQuery();
 
-            if (resultSet.next()) {
-                Link link = mapResultSetToLink(resultSet);
+            if (rs.next()) {
+                Link link = mapResultSetToLink(rs);
                 loadTags(connection, link);
                 return Optional.of(link);
             }
             return Optional.empty();
-
         } catch (SQLException e) {
-            log.error("Ошибка при поиске ссылки по URL: {}", url, e);
-            throw new RuntimeException("Error finding link by url", e);
+            log.error("Ошибка при поиске ссылки по URL {}", url, e);
+            throw new RuntimeException("Ошибка поиска ссылки", e);
         }
     }
 
@@ -138,32 +111,31 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         Map<Long, Link> linksMap = new LinkedHashMap<>();
 
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(FIND_BY_CHAT_ID_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(FIND_BY_CHAT_ID_QUERY)) {
 
             statement.setLong(1, chatId);
-            ResultSet resultSet = statement.executeQuery();
+            ResultSet rs = statement.executeQuery();
 
-            while (resultSet.next()) {
-                Long linkId = resultSet.getLong("id");
+            while (rs.next()) {
+                Long linkId = rs.getLong("id");
                 Link link = linksMap.get(linkId);
 
                 if (link == null) {
-                    link = mapResultSetToLink(resultSet);
+                    link = mapResultSetToLink(rs);
                     link.setTags(new ArrayList<>());
                     linksMap.put(linkId, link);
                 }
 
-                String tag = resultSet.getString("tag");
+                String tag = rs.getString("tag");
                 if (tag != null) {
                     link.getTags().add(tag);
                 }
             }
 
             return new ArrayList<>(linksMap.values());
-
         } catch (SQLException e) {
-            log.error("Ошибка при поиске ссылок по chatId: {}", chatId, e);
-            throw new RuntimeException("Error finding links by chat id", e);
+            log.error("Ошибка при поиске ссылок по chatId {}", chatId, e);
+            throw new RuntimeException("Ошибка поиска ссылок по чату", e);
         }
     }
 
@@ -172,21 +144,20 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         List<Link> links = new ArrayList<>();
 
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(FIND_LINKS_TO_CHECK_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(FIND_LINKS_TO_CHECK_QUERY)) {
 
             statement.setTimestamp(1, Timestamp.from(threshold.toInstant()));
-            ResultSet resultSet = statement.executeQuery();
+            ResultSet rs = statement.executeQuery();
 
-            while (resultSet.next()) {
-                Link link = mapResultSetToLink(resultSet);
+            while (rs.next()) {
+                Link link = mapResultSetToLink(rs);
                 loadTags(connection, link);
                 links.add(link);
             }
             return links;
-
         } catch (SQLException e) {
             log.error("Ошибка при поиске ссылок для проверки", e);
-            throw new RuntimeException("Error finding links to check", e);
+            throw new RuntimeException("Ошибка поиска ссылок для проверки", e);
         }
     }
 
@@ -195,48 +166,46 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
         Map<Long, Link> linksMap = new LinkedHashMap<>();
 
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(FIND_BY_CHAT_AND_TAG_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(FIND_BY_CHAT_AND_TAG_QUERY)) {
 
             statement.setLong(1, chatId);
             statement.setString(2, tag);
-            ResultSet resultSet = statement.executeQuery();
+            ResultSet rs = statement.executeQuery();
 
-            while (resultSet.next()) {
-                Long linkId = resultSet.getLong("id");
+            while (rs.next()) {
+                Long linkId = rs.getLong("id");
                 Link link = linksMap.get(linkId);
 
                 if (link == null) {
-                    link = mapResultSetToLink(resultSet);
+                    link = mapResultSetToLink(rs);
                     link.setTags(new ArrayList<>());
                     linksMap.put(linkId, link);
                 }
 
-                String tagValue = resultSet.getString("tag");
+                String tagValue = rs.getString("tag");
                 if (tagValue != null) {
                     link.getTags().add(tagValue);
                 }
             }
 
             return new ArrayList<>(linksMap.values());
-
         } catch (SQLException e) {
             log.error("Ошибка при поиске ссылок по чату {} и тегу {}", chatId, tag, e);
-            throw new RuntimeException("Error finding links by chat and tag", e);
+            throw new RuntimeException("Ошибка поиска ссылок по чату и тегу", e);
         }
     }
 
     @Override
     public void delete(Link link) {
         try (Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(DELETE_QUERY)) {
+             PreparedStatement statement = connection.prepareStatement(DELETE_QUERY)) {
 
             statement.setLong(1, link.getId());
             statement.executeUpdate();
             log.debug("Ссылка {} успешно удалена", link.getId());
-
         } catch (SQLException e) {
-            log.error("Ошибка при удалении ссылки: {}", link.getId(), e);
-            throw new RuntimeException("Error deleting link", e);
+            log.error("Ошибка при удалении ссылки {}", link.getId(), e);
+            throw new RuntimeException("Ошибка удаления ссылки", e);
         }
     }
 
@@ -260,26 +229,26 @@ public class JdbcLinkRepositoryImpl implements JdbcLinkRepository {
 
         try (PreparedStatement statement = connection.prepareStatement(FIND_TAGS_QUERY)) {
             statement.setLong(1, link.getId());
-            ResultSet resultSet = statement.executeQuery();
+            ResultSet rs = statement.executeQuery();
 
-            while (resultSet.next()) {
-                tags.add(resultSet.getString("tag"));
+            while (rs.next()) {
+                tags.add(rs.getString("tag"));
             }
         }
 
         link.setTags(tags);
     }
 
-    private Link mapResultSetToLink(ResultSet resultSet) throws SQLException {
+    private Link mapResultSetToLink(ResultSet rs) throws SQLException {
         Link link = new Link();
-        link.setId(resultSet.getLong("id"));
-        link.setUrl(resultSet.getString("url"));
-        link.setType(LinkType.valueOf(resultSet.getString("type")));
-        link.setCheckedAt(resultSet.getTimestamp("checked_at").toInstant().atOffset(ZoneOffset.UTC));
-        if (resultSet.getTimestamp("updated_at") != null) {
-            link.setUpdatedAt(resultSet.getTimestamp("updated_at").toInstant().atOffset(ZoneOffset.UTC));
+        link.setId(rs.getLong("id"));
+        link.setUrl(rs.getString("url"));
+        link.setType(LinkType.valueOf(rs.getString("type")));
+        link.setCheckedAt(rs.getTimestamp("checked_at").toInstant().atOffset(ZoneOffset.UTC));
+        if (rs.getTimestamp("updated_at") != null) {
+            link.setUpdatedAt(rs.getTimestamp("updated_at").toInstant().atOffset(ZoneOffset.UTC));
         }
-        link.setCreatedAt(resultSet.getTimestamp("created_at").toInstant().atOffset(ZoneOffset.UTC));
+        link.setCreatedAt(rs.getTimestamp("created_at").toInstant().atOffset(ZoneOffset.UTC));
         return link;
     }
 }

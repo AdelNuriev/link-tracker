@@ -4,6 +4,7 @@ import lombok.Getter;
 
 @Getter
 public class ValidationResult {
+    @Getter
     private final boolean valid;
     private final LinkType type;
     private final String errorMessage;
@@ -11,8 +12,7 @@ public class ValidationResult {
     private final String repository;
     private final Long questionId;
 
-    private ValidationResult(
-            boolean valid, LinkType type, String errorMessage, String owner, String repository, Long questionId) {
+    private ValidationResult(boolean valid, LinkType type, String errorMessage, String owner, String repository, Long questionId) {
         this.valid = valid;
         this.type = type;
         this.errorMessage = errorMessage;
@@ -21,12 +21,12 @@ public class ValidationResult {
         this.questionId = questionId;
     }
 
-    public static ValidationResult valid(LinkType type, String owner, String repo) {
-        return new ValidationResult(true, type, null, owner, repo, null);
+    public static ValidationResult validGitHub(String owner, String repo) {
+        return new ValidationResult(true, LinkType.GITHUB, null, owner, repo, null);
     }
 
-    public static ValidationResult valid(LinkType type, Long questionId) {
-        return new ValidationResult(true, type, null, null, null, questionId);
+    public static ValidationResult validStackOverflow(Long questionId) {
+        return new ValidationResult(true, LinkType.STACKOVERFLOW, null, null, null, questionId);
     }
 
     public static ValidationResult invalid(String errorMessage) {

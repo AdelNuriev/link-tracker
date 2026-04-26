@@ -394,6 +394,26 @@
 
         <plugins>
             <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>flatten-maven-plugin</artifactId>
+            <executions>
+                <execution>
+                    <id>flatten</id>
+                    <goals>
+                        <goal>flatten</goal>
+                    </goals>
+                    <phase>validate</phase>
+                </execution>
+                <execution>
+                    <id>flatten.clean</id>
+                    <goals>
+                        <goal>clean</goal>
+                    </goals>
+                    <phase>clean</phase>
+                </execution>
+            </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
                 <executions>
@@ -402,18 +422,6 @@
                             <goal>enforce</goal>
                         </goals>
                         <phase>validate</phase>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>flatten-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>flatten</goal>
-                        </goals>
-                        <phase>process-resources</phase>
                     </execution>
                 </executions>
             </plugin>

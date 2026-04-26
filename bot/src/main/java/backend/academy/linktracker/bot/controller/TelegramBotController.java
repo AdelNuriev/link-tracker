@@ -1,6 +1,6 @@
 package backend.academy.linktracker.bot.controller;
 
-import backend.academy.linktracker.bot.service.TelegramBotCommandService;
+import backend.academy.linktracker.bot.service.TelegramBotCommandDispatcher;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Update;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class TelegramBotController implements UpdatesListener {
 
     private final TelegramBot telegramBot;
-    private final TelegramBotCommandService commandHandler;
+    private final TelegramBotCommandDispatcher commandDispatcher;
 
     @Override
     public int process(List<Update> updates) {
@@ -35,19 +35,19 @@ public class TelegramBotController implements UpdatesListener {
             String username = update.message().chat().username();
 
             log.atDebug()
-                    .setMessage("Сообщение от клиента в формате @username")
-                    .addKeyValue("username", "@" + username)
-                    .addKeyValue("messageText", messageText)
-                    .log();
+                .setMessage("Получено сообщение от пользователя")
+                .addKeyValue("username", "@" + username)
+                .addKeyValue("messageText", messageText)
+                .log();
 
-            String response = commandHandler.handleCommand(chatId, messageText);
+            String response = commandDispatcher.dispatch(chatId, messageText);
             telegramBot.execute(new SendMessage(chatId, response));
         } catch (Exception e) {
             log.atError()
-                    .setMessage("Ошибка при обработке сообщения")
-                    .addKeyValue("errorMessage", e.getMessage())
-                    .setCause(e)
-                    .log();
+                .setMessage("Ошибка при обработке сообщения")
+                .addKeyValue("errorMessage", e.getMessage())
+                .setCause(e)
+                .log();
         }
     }
 }
