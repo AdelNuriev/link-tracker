@@ -1,8 +1,8 @@
 package backend.academy.linktracker.bot.command;
 
 import backend.academy.linktracker.bot.dto.ReturningLinkResponse;
-import java.util.List;
 import backend.academy.linktracker.bot.service.LinkService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -39,9 +39,8 @@ public class ListCommand implements BotCommand {
             }
         }
 
-        List<ReturningLinkResponse> validLinks = links.stream()
-            .filter(link -> link.url() != null)
-            .toList();
+        List<ReturningLinkResponse> validLinks =
+                links.stream().filter(link -> link.url() != null).toList();
 
         StringBuilder response = new StringBuilder("Отслеживаемые ссылки:\n");
         for (int i = 0; i < validLinks.size(); i++) {

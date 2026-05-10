@@ -46,7 +46,8 @@ public class UserInputProcessor {
 
     private String handleLinkInput(Long chatId, String rawLink) {
         String normalizedLink = urlFormatter.normalize(rawLink);
-        ValidationResult validation = validationService.validateWithDetails(new TrackLinkRequest(chatId, normalizedLink, null));
+        ValidationResult validation =
+                validationService.validateWithDetails(new TrackLinkRequest(chatId, normalizedLink, null));
 
         if (validation.isInvalid()) {
             return "Некорректная ссылка. Пожалуйста, отправьте валидный URL или /cancel для отмены.";
@@ -63,9 +64,9 @@ public class UserInputProcessor {
         userStateService.setPendingLink(chatId, normalizedLink);
         userStateService.setState(chatId, BotState.AWAITING_TAGS_FOR_TRACK);
 
-        return "Ссылка принята: " + normalizedLink + "\n" +
-               "Теперь введите теги через запятую (или отправьте /skip, чтобы пропустить):\n" +
-               "Пример: работа, важное, баг";
+        return "Ссылка принята: " + normalizedLink + "\n"
+                + "Теперь введите теги через запятую (или отправьте /skip, чтобы пропустить):\n"
+                + "Пример: работа, важное, баг";
     }
 
     private String handleTagsInput(Long chatId, String tagsInput, String link) {
@@ -81,9 +82,9 @@ public class UserInputProcessor {
             userStateService.resetState(chatId);
             return "Ссылка успешно добавлена для отслеживания: " + link + " (" + tagFormatter.format(tags) + ")";
         } catch (ValidationException e) {
-            return "Ошибка валидации тегов: " + e.getMessage() + "\n" +
-                   "Теги должны содержать только буквы, цифры и символы _-\n" +
-                   "Или отправьте /skip, чтобы пропустить добавление тегов";
+            return "Ошибка валидации тегов: " + e.getMessage() + "\n"
+                    + "Теги должны содержать только буквы, цифры и символы _-\n"
+                    + "Или отправьте /skip, чтобы пропустить добавление тегов";
         } catch (LinkAlreadyExistsException e) {
             userStateService.resetState(chatId);
             return "Ссылка уже отслеживается: " + link;

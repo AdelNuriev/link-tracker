@@ -8,5 +8,4 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @Configuration
 @EnableScheduling
 @EnableConfigurationProperties(SchedulerProperties.class)
-public class SchedulerConfiguration {
-}
+public class SchedulerConfiguration {}

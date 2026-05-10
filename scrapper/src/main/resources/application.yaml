@@ -38,7 +38,11 @@ app:
     token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
     api-base-url: "https://api.github.com"
   scheduler:
-    interval: 30_000
+    enabled: true
+    interval: 60000
+    batchSize: 500
+    threads: 4
+    staleThreshold: 3600000
   bot:
     base-url: ${BOT_URL:https://localhost:8080/api}
   validation:

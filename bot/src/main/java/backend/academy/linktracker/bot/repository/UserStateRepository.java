@@ -15,16 +15,16 @@ public class UserStateRepository {
 
     public UserSession findById(Long chatId) {
         return userStates.computeIfAbsent(
-            chatId,
-            id -> UserSession.builder().chatId(id).state(BotState.NONE).build());
+                chatId,
+                id -> UserSession.builder().chatId(id).state(BotState.NONE).build());
     }
 
     public void save(UserSession session) {
         userStates.put(session.getChatId(), session);
         log.atDebug()
-            .setMessage("Сохранена сессия пользователя")
-            .addKeyValue("chatId", session.getChatId())
-            .addKeyValue("state", session.getState())
-            .log();
+                .setMessage("Сохранена сессия пользователя")
+                .addKeyValue("chatId", session.getChatId())
+                .addKeyValue("state", session.getState())
+                .log();
     }
 }

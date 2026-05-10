@@ -33,8 +33,8 @@ public class Chat {
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-        name = "chat_links",
-        joinColumns = @JoinColumn(name = "chat_id"),
-        inverseJoinColumns = @JoinColumn(name = "link_id"))
+            name = "chat_links",
+            joinColumns = @JoinColumn(name = "chat_id"),
+            inverseJoinColumns = @JoinColumn(name = "link_id"))
     private List<Link> links = new ArrayList<>();
 }

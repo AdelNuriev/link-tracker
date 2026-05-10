@@ -11,8 +11,12 @@ import java.lang.annotation.*;
 @Documented
 public @interface ValidTag {
     String message() default "Некорректный формат тегов";
+
     int maxTags() default 10;
+
     int maxTagLength() default 30;
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

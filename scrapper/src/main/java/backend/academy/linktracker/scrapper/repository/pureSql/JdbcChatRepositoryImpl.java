@@ -7,11 +7,7 @@ import backend.academy.linktracker.scrapper.repository.pureSql.dataSource.Databa
 import java.sql.*;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
 
@@ -50,7 +46,8 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     private static final String DELETE_BY_ID_QUERY = "DELETE FROM chats WHERE id = ?";
     private static final String EXISTS_BY_ID_QUERY = "SELECT COUNT(*) FROM chats WHERE id = ?";
     private static final String FIND_ALL_QUERY = "SELECT id, title, created_at, updated_at FROM chats ORDER BY id";
-    private static final String INSERT_CHAT_LINK_QUERY = "INSERT INTO chat_links (chat_id, link_id, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING";
+    private static final String INSERT_CHAT_LINK_QUERY =
+            "INSERT INTO chat_links (chat_id, link_id, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING";
     private static final String DELETE_CHAT_LINKS_QUERY = "DELETE FROM chat_links WHERE chat_id = ?";
 
     public JdbcChatRepositoryImpl(DatabaseConnection databaseConnection, JdbcLinkRepository linkRepository) {
@@ -61,7 +58,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public void save(Chat chat) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(SAVE_QUERY)) {
 
             statement.setLong(1, chat.getId());
             statement.setString(2, chat.getTitle());
@@ -73,9 +70,16 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
                 saveChatLinks(connection, chat);
             }
 
-            log.debug("Чат {} успешно сохранен", chat.getId());
+            log.atDebug()
+                    .setMessage("Чат успешно сохранен")
+                    .addKeyValue("chatId", chat.getId())
+                    .log();
         } catch (SQLException e) {
-            log.error("Ошибка при сохранении чата {}", chat.getId(), e);
+            log.atError()
+                    .setMessage("Ошибка при сохранении чата")
+                    .addKeyValue("chatId", chat.getId())
+                    .setCause(e)
+                    .log();
             throw new RuntimeException("Ошибка сохранения чата", e);
         }
     }
@@ -83,7 +87,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public Optional<Chat> findById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
             ResultSet rs = statement.executeQuery();
@@ -95,7 +99,11 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
             }
             return Optional.empty();
         } catch (SQLException e) {
-            log.error("Ошибка при поиске чата по id {}", id, e);
+            log.atError()
+                    .setMessage("Ошибка при поиске чата по id")
+                    .addKeyValue("chatId", id)
+                    .setCause(e)
+                    .log();
             throw new RuntimeException("Ошибка поиска чата", e);
         }
     }
@@ -103,7 +111,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public Optional<Chat> findByIdWithLinks(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_WITH_LINKS_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_WITH_LINKS_QUERY)) {
 
             statement.setLong(1, id);
             ResultSet rs = statement.executeQuery();
@@ -127,7 +135,11 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
 
             return Optional.ofNullable(chat);
         } catch (SQLException e) {
-            log.error("Ошибка при поиске чата с ссылками по id {}", id, e);
+            log.atError()
+                    .setMessage("Ошибка при поиске чата с ссылками по id")
+                    .addKeyValue("chatId", id)
+                    .setCause(e)
+                    .log();
             throw new RuntimeException("Ошибка поиска чата с ссылками", e);
         }
     }
@@ -135,13 +147,21 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public void deleteById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(DELETE_BY_ID_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(DELETE_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
             statement.executeUpdate();
-            log.debug("Чат {} успешно удален", id);
+
+            log.atDebug()
+                    .setMessage("Чат успешно удален")
+                    .addKeyValue("chatId", id)
+                    .log();
         } catch (SQLException e) {
-            log.error("Ошибка при удалении чата {}", id, e);
+            log.atError()
+                    .setMessage("Ошибка при удалении чата")
+                    .addKeyValue("chatId", id)
+                    .setCause(e)
+                    .log();
             throw new RuntimeException("Ошибка удаления чата", e);
         }
     }
@@ -149,13 +169,17 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     @Override
     public boolean existsById(Long id) {
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(EXISTS_BY_ID_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(EXISTS_BY_ID_QUERY)) {
 
             statement.setLong(1, id);
             ResultSet rs = statement.executeQuery();
             return rs.next() && rs.getInt(1) > 0;
         } catch (SQLException e) {
-            log.error("Ошибка при проверке существования чата {}", id, e);
+            log.atError()
+                    .setMessage("Ошибка при проверке существования чата")
+                    .addKeyValue("chatId", id)
+                    .setCause(e)
+                    .log();
             throw new RuntimeException("Ошибка проверки существования чата", e);
         }
     }
@@ -164,7 +188,7 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
     public List<Chat> findAll() {
         List<Chat> chats = new ArrayList<>();
         try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(FIND_ALL_QUERY)) {
+                PreparedStatement statement = connection.prepareStatement(FIND_ALL_QUERY)) {
 
             ResultSet rs = statement.executeQuery();
             while (rs.next()) {
@@ -174,7 +198,10 @@ public class JdbcChatRepositoryImpl implements JdbcChatRepository {
             }
             return chats;
         } catch (SQLException e) {
-            log.error("Ошибка при получении всех чатов", e);
+            log.atError()
+                    .setMessage("Ошибка при получении всех чатов")
+                    .setCause(e)
+                    .log();
             throw new RuntimeException("Ошибка получения всех чатов", e);
         }
     }

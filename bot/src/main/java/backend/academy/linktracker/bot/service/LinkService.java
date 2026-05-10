@@ -54,8 +54,8 @@ public class LinkService {
     public List<ReturningLinkResponse> getLinksByTag(Long chatId, String tag) {
         try {
             return getAllLinks(chatId).stream()
-                .filter(link -> link.tags() != null && link.tags().contains(tag))
-                .collect(Collectors.toList());
+                    .filter(link -> link.tags() != null && link.tags().contains(tag))
+                    .collect(Collectors.toList());
         } catch (Exception e) {
             log.error("Не удалось получить ссылки по тегу {} для чата {}", tag, chatId, e);
             return List.of();

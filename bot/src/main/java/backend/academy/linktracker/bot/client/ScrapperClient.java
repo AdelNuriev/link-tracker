@@ -29,10 +29,10 @@ public class ScrapperClient {
             restClient.post().uri("/tg-chat/{id}", chatId).retrieve().toBodilessEntity();
         } catch (Exception e) {
             log.atWarn()
-                .setMessage("Ошибка регистрации чата")
-                .addKeyValue("chatId", chatId)
-                .setCause(e)
-                .log();
+                    .setMessage("Ошибка регистрации чата")
+                    .addKeyValue("chatId", chatId)
+                    .setCause(e)
+                    .log();
             throw new ScrapperClientException("Не удалось зарегистрировать чат: " + chatId, e);
         }
     }
@@ -40,16 +40,16 @@ public class ScrapperClient {
     public List<ReturningLinkResponse> listLinks(Long chatId) {
         try {
             List<ReturningLinkResponse> response = restClient
-                .get()
-                .uri(uriBuilder -> uriBuilder
-                    .path("/links")
-                    .queryParam("chatId", chatId)
-                    .build())
-                .retrieve()
-                .onStatus(HttpStatusCode::isError, (req, res) -> {
-                    throw new ScrapperClientException("Ошибка получения ссылок: " + res.getStatusCode(), null);
-                })
-                .body(new ParameterizedTypeReference<List<ReturningLinkResponse>>() {});
+                    .get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/links")
+                            .queryParam("chatId", chatId)
+                            .build())
+                    .retrieve()
+                    .onStatus(HttpStatusCode::isError, (req, res) -> {
+                        throw new ScrapperClientException("Ошибка получения ссылок: " + res.getStatusCode(), null);
+                    })
+                    .body(new ParameterizedTypeReference<List<ReturningLinkResponse>>() {});
 
             return response != null ? response : List.of();
         } catch (ScrapperClientException e) {
@@ -62,18 +62,18 @@ public class ScrapperClient {
     public ReturningLinkResponse trackLink(TrackLinkRequest request) {
         try {
             return restClient
-                .post()
-                .uri("/links")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .onStatus(status -> status == HttpStatus.CONFLICT, (req, res) -> {
-                    throw new LinkAlreadyExistsException(request.link());
-                })
-                .onStatus(HttpStatusCode::isError, (req, res) -> {
-                    throw new ScrapperClientException("Ошибка отслеживания ссылки: " + res.getStatusCode(), null);
-                })
-                .body(ReturningLinkResponse.class);
+                    .post()
+                    .uri("/links")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .onStatus(status -> status == HttpStatus.CONFLICT, (req, res) -> {
+                        throw new LinkAlreadyExistsException(request.link());
+                    })
+                    .onStatus(HttpStatusCode::isError, (req, res) -> {
+                        throw new ScrapperClientException("Ошибка отслеживания ссылки: " + res.getStatusCode(), null);
+                    })
+                    .body(ReturningLinkResponse.class);
         } catch (LinkAlreadyExistsException e) {
             throw e;
         } catch (Exception e) {
@@ -84,18 +84,19 @@ public class ScrapperClient {
     public ReturningLinkResponse untrackLink(UntrackLinkRequest request) {
         try {
             return restClient
-                .method(HttpMethod.DELETE)
-                .uri("/links")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(request)
-                .retrieve()
-                .onStatus(status -> status == HttpStatus.NOT_FOUND, (req, res) -> {
-                    throw new LinkNotFoundException(request.link());
-                })
-                .onStatus(HttpStatusCode::isError, (req, res) -> {
-                    throw new ScrapperClientException("Ошибка прекращения отслеживания ссылки: " + res.getStatusCode(), null);
-                })
-                .body(ReturningLinkResponse.class);
+                    .method(HttpMethod.DELETE)
+                    .uri("/links")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(request)
+                    .retrieve()
+                    .onStatus(status -> status == HttpStatus.NOT_FOUND, (req, res) -> {
+                        throw new LinkNotFoundException(request.link());
+                    })
+                    .onStatus(HttpStatusCode::isError, (req, res) -> {
+                        throw new ScrapperClientException(
+                                "Ошибка прекращения отслеживания ссылки: " + res.getStatusCode(), null);
+                    })
+                    .body(ReturningLinkResponse.class);
         } catch (LinkNotFoundException e) {
             throw e;
         } catch (Exception e) {

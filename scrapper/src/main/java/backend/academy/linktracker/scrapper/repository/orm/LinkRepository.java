@@ -16,4 +16,10 @@ public interface LinkRepository extends JpaRepository<Link, Long> {
 
     @Query("SELECT l FROM Link l WHERE l.checkedAt < :threshold")
     List<Link> findLinksToCheck(@Param("threshold") OffsetDateTime threshold);
+
+    @Query("SELECT l FROM Link l JOIN l.chats c WHERE c.id = :chatId")
+    List<Link> findLinksByChatId(@Param("chatId") Long chatId);
+
+    @Query("SELECT l FROM Link l JOIN l.chats c WHERE c.id = :chatId AND :tag MEMBER OF l.tags")
+    List<Link> findLinksByChatIdAndTag(@Param("chatId") Long chatId, @Param("tag") String tag);
 }

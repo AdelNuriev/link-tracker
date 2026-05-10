@@ -35,8 +35,8 @@ public class SkipCommand implements BotCommand {
     public String execute(Long chatId, String args) {
         UserSession session = userStateService.getState(chatId);
         if (session.getState() != BotState.AWAITING_TAGS_FOR_TRACK) {
-            return "Команда /skip доступна только при добавлении тегов после отправки ссылки.\n" +
-                   "Используйте /track для добавления новой ссылки.";
+            return "Команда /skip доступна только при добавлении тегов после отправки ссылки.\n"
+                    + "Используйте /track для добавления новой ссылки.";
         }
 
         String link = session.getPendingLink();

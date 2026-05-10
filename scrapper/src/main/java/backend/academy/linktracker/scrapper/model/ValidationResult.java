@@ -6,13 +6,15 @@ import lombok.Getter;
 public class ValidationResult {
     @Getter
     private final boolean valid;
+
     private final LinkType type;
     private final String errorMessage;
     private final String owner;
     private final String repository;
     private final Long questionId;
 
-    private ValidationResult(boolean valid, LinkType type, String errorMessage, String owner, String repository, Long questionId) {
+    private ValidationResult(
+            boolean valid, LinkType type, String errorMessage, String owner, String repository, Long questionId) {
         this.valid = valid;
         this.type = type;
         this.errorMessage = errorMessage;

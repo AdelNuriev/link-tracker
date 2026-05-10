@@ -26,7 +26,7 @@ public class StartCommand implements BotCommand {
     public String execute(Long chatId, String args) {
         scrapperClient.registerChat(chatId);
         userStateService.resetState(chatId);
-        return "Добро пожаловать! Я бот для отслеживания ссылок.\n" +
-               "Используйте /track для добавления новой ссылки или /help для списка команд.";
+        return "Добро пожаловать! Я бот для отслеживания ссылок.\n"
+                + "Используйте /track для добавления новой ссылки или /help для списка команд.";
     }
 }

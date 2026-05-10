@@ -11,8 +11,12 @@ import java.lang.annotation.*;
 @Documented
 public @interface ValidUrl {
     String message() default "Некорректный формат URL";
+
     boolean allowLocalhost() default true;
+
     boolean allowIp() default true;
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

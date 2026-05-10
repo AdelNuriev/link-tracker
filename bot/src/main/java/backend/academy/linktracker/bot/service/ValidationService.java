@@ -20,28 +20,31 @@ public class ValidationService {
     public <T> void validateAndThrow(T object) throws ValidationException {
         Set<ConstraintViolation<T>> violations = validator.validate(object);
         if (!violations.isEmpty()) {
-            String message = violations.stream()
-                .map(ConstraintViolation::getMessage)
-                .collect(Collectors.joining("\n"));
+            String message =
+                    violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining("\n"));
 
-            log.error("Ошибка валидации объекта без деталей {}: {}", object.getClass().getSimpleName(), message);
+            log.error(
+                    "Ошибка валидации объекта без деталей {}: {}",
+                    object.getClass().getSimpleName(),
+                    message);
             throw new ValidationException(message);
         }
 
-        log.debug("Валидация объекта {} успешно пройдена без деталей", object.getClass().getSimpleName());
+        log.debug(
+                "Валидация объекта {} успешно пройдена без деталей",
+                object.getClass().getSimpleName());
     }
 
     public <T> ValidationResult validateWithDetails(T object) {
         Set<ConstraintViolation<T>> violations = validator.validate(object);
 
         if (!violations.isEmpty()) {
-            String message = violations.stream()
-                .map(ConstraintViolation::getMessage)
-                .collect(Collectors.joining("\n"));
+            String message =
+                    violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining("\n"));
 
             String detailedMessage = violations.stream()
-                .map(v -> String.format("Поле '%s': %s", v.getPropertyPath(), v.getMessage()))
-                .collect(Collectors.joining("\n"));
+                    .map(v -> String.format("Поле '%s': %s", v.getPropertyPath(), v.getMessage()))
+                    .collect(Collectors.joining("\n"));
 
             log.error("Ошибка валидации объекта {}: {}", object.getClass().getSimpleName(), detailedMessage);
             return ValidationResult.invalid(message, detailedMessage);

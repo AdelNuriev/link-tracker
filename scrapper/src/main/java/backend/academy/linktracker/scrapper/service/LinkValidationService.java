@@ -24,6 +24,10 @@ public class LinkValidationService {
             String host = uri.getHost();
 
             if (host == null) {
+                log.atDebug()
+                        .setMessage("Host отсутствует в URL")
+                        .addKeyValue("url", url)
+                        .log();
                 return LinkType.UNKNOWN;
             }
 
@@ -33,10 +37,19 @@ public class LinkValidationService {
                 return LinkType.STACKOVERFLOW;
             }
 
-            return LinkType.UNKNOWN;
+            log.atDebug()
+                    .setMessage("Неподдерживаемый хост URL")
+                    .addKeyValue("url", url)
+                    .addKeyValue("host", host)
+                    .log();
 
+            return LinkType.UNKNOWN;
         } catch (URISyntaxException e) {
-            log.error("Invalid URI syntax: {}", url, e);
+            log.atError()
+                    .setMessage("Невалидный синтаксис URI")
+                    .addKeyValue("url", url)
+                    .setCause(e)
+                    .log();
             return LinkType.INVALID;
         }
     }
@@ -49,24 +62,51 @@ public class LinkValidationService {
                 if (gitHubValidator.isValid(url, null)) {
                     String owner = extractGitHubOwner(url);
                     String repo = extractGitHubRepository(url);
-                    return ValidationResult.valid(type, owner, repo);
+                    if (owner != null && repo != null) {
+                        log.atDebug()
+                                .setMessage("GitHub ссылка валидна")
+                                .addKeyValue("url", url)
+                                .addKeyValue("owner", owner)
+                                .addKeyValue("repository", repo)
+                                .log();
+                        return ValidationResult.validGitHub(owner, repo);
+                    }
                 }
                 break;
 
             case STACKOVERFLOW:
                 if (stackOverflowValidator.isValid(url, null)) {
                     Long questionId = extractQuestionId(url);
-                    return ValidationResult.valid(type, questionId);
+                    if (questionId != null) {
+                        log.atDebug()
+                                .setMessage("StackOverflow ссылка валидна")
+                                .addKeyValue("url", url)
+                                .addKeyValue("questionId", questionId)
+                                .log();
+                        return ValidationResult.validStackOverflow(questionId);
+                    }
                 }
                 break;
 
             case UNKNOWN:
+                log.atWarn()
+                        .setMessage("Неподдерживаемый тип ссылки")
+                        .addKeyValue("url", url)
+                        .log();
                 return ValidationResult.invalid("Неподдерживаемый тип ссылки: " + url);
 
             case INVALID:
+                log.atWarn()
+                        .setMessage("Некорректный формат URL")
+                        .addKeyValue("url", url)
+                        .log();
                 return ValidationResult.invalid("Некорректный формат URL: " + url);
         }
 
+        log.atWarn()
+                .setMessage("Не удалось распознать ссылку")
+                .addKeyValue("url", url)
+                .log();
         return ValidationResult.invalid("Не удалось распознать ссылку: " + url);
     }
 
@@ -75,12 +115,18 @@ public class LinkValidationService {
             String path = new URI(url).getPath();
             String[] parts = path.split("/");
             if (parts.length >= 2) {
-                return parts[1];
+                String owner = parts[1];
+                log.atDebug()
+                        .setMessage("Извлечен владелец GitHub репозитория")
+                        .addKeyValue("url", url)
+                        .addKeyValue("owner", owner)
+                        .log();
+                return owner;
             }
         } catch (Exception e) {
             log.atError()
-                    .setMessage("Ошибка в извлечении владельца из GitHub ссылка")
-                    .addKeyValue("link", url)
+                    .setMessage("Ошибка при извлечении владельца из GitHub ссылки")
+                    .addKeyValue("url", url)
                     .setCause(e)
                     .log();
         }
@@ -96,12 +142,17 @@ public class LinkValidationService {
                 if (repo.endsWith(".git")) {
                     repo = repo.substring(0, repo.length() - 4);
                 }
+                log.atDebug()
+                        .setMessage("Извлечено название GitHub репозитория")
+                        .addKeyValue("url", url)
+                        .addKeyValue("repository", repo)
+                        .log();
                 return repo;
             }
         } catch (Exception e) {
             log.atError()
-                    .setMessage("Ошибка в извлечении репозитория из GitHub ссылки")
-                    .addKeyValue("link", url)
+                    .setMessage("Ошибка при извлечении названия репозитория из GitHub ссылки")
+                    .addKeyValue("url", url)
                     .setCause(e)
                     .log();
         }
@@ -114,13 +165,19 @@ public class LinkValidationService {
             String[] parts = path.split("/");
             for (int i = 0; i < parts.length - 1; i++) {
                 if ("questions".equals(parts[i])) {
-                    return Long.parseLong(parts[i + 1]);
+                    Long questionId = Long.parseLong(parts[i + 1]);
+                    log.atDebug()
+                            .setMessage("Извлечен ID вопроса StackOverflow")
+                            .addKeyValue("url", url)
+                            .addKeyValue("questionId", questionId)
+                            .log();
+                    return questionId;
                 }
             }
         } catch (Exception e) {
             log.atError()
-                    .setMessage("Ошибка в извлечении номера вопроса из StackOverflow ссылки")
-                    .addKeyValue("link", url)
+                    .setMessage("Ошибка при извлечении ID вопроса из StackOverflow ссылки")
+                    .addKeyValue("url", url)
                     .setCause(e)
                     .log();
         }

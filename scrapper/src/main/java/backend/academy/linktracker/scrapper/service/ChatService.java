@@ -7,6 +7,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -15,15 +16,16 @@ public class ChatService {
 
     private final ChatRepository chatRepository;
 
+    @Transactional
     public void register(Long chatId) {
         log.atInfo()
-                .setMessage("Начало регистрации чата с номером")
+                .setMessage("Начало регистрации чата")
                 .addKeyValue("chatId", chatId)
                 .log();
 
         if (chatExists(chatId)) {
             log.atDebug()
-                    .setMessage("Чат с номером уже зарезервирован")
+                    .setMessage("Чат уже зарегистрирован")
                     .addKeyValue("chatId", chatId)
                     .log();
             return;
@@ -35,23 +37,26 @@ public class ChatService {
         chat.setLinks(List.of());
 
         chatRepository.save(chat);
+
         log.atInfo()
-                .setMessage("Чат с номером зарегистрирован успешно")
+                .setMessage("Чат успешно зарегистрирован")
                 .addKeyValue("chatId", chatId)
                 .log();
     }
 
+    @Transactional
     public void delete(Long chatId) {
         log.atInfo()
-                .setMessage("Начало удаления чата с номером")
+                .setMessage("Начало удаления чата")
                 .addKeyValue("chatId", chatId)
                 .log();
 
         Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId.toString()));
 
         chatRepository.delete(chat);
+
         log.atInfo()
-                .setMessage("Чат с номером удален успешно")
+                .setMessage("Чат успешно удален")
                 .addKeyValue("chatId", chatId)
                 .log();
     }

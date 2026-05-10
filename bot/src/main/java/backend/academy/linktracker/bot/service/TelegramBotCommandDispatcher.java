@@ -1,10 +1,10 @@
 package backend.academy.linktracker.bot.service;
 
+import backend.academy.linktracker.bot.command.BotCommand;
+import backend.academy.linktracker.bot.command.UserInputProcessor;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
-import backend.academy.linktracker.bot.command.BotCommand;
-import backend.academy.linktracker.bot.command.UserInputProcessor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -17,14 +17,8 @@ public class TelegramBotCommandDispatcher {
     private final UserStateService userStateService;
 
     public TelegramBotCommandDispatcher(
-            List<BotCommand> commands,
-            UserInputProcessor userInputProcessor,
-            UserStateService userStateService) {
-        this.commandMap = commands.stream()
-                .collect(Collectors.toMap(
-                    BotCommand::getCommandSyntax,
-                        cmd -> cmd
-                ));
+            List<BotCommand> commands, UserInputProcessor userInputProcessor, UserStateService userStateService) {
+        this.commandMap = commands.stream().collect(Collectors.toMap(BotCommand::getCommandSyntax, cmd -> cmd));
         this.userInputProcessor = userInputProcessor;
         this.userStateService = userStateService;
     }

@@ -2,6 +2,8 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.client.GitHubClient;
 import backend.academy.linktracker.scrapper.client.StackOverflowClient;
+import backend.academy.linktracker.scrapper.dto.api.GitHubEventDetails;
+import backend.academy.linktracker.scrapper.dto.api.StackOverflowEventDetails;
 import backend.academy.linktracker.scrapper.model.ValidationResult;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -18,105 +20,96 @@ public class LinkCheckerService {
     private final StackOverflowClient stackOverflowClient;
     private final LinkValidationService validationService;
 
-    public OffsetDateTime checkForUpdates(String url) {
+    public CheckResult checkForUpdates(String url) {
         log.atDebug()
-                .setMessage("Проверка на обновления ссылки")
-                .addKeyValue("link", url)
+                .setMessage("Проверка обновлений для ссылки")
+                .addKeyValue("url", url)
                 .log();
 
-        ValidationResult validationResult = validationService.validateLink(url);
-
-        if (!validationResult.isValid()) {
+        ValidationResult validation = validationService.validateLink(url);
+        if (!validation.isValid()) {
             log.atWarn()
-                    .setMessage("Сбой в валидации ссылки")
-                    .addKeyValue("errorMessage", validationResult.getErrorMessage())
+                    .setMessage("Невалидная ссылка")
+                    .addKeyValue("url", url)
+                    .addKeyValue("error", validation.getErrorMessage())
                     .log();
             return null;
         }
 
-        if (validationResult.isGitHub()) {
-            String owner = validationResult.getOwner();
-            String repo = validationResult.getRepository();
-
-            if (owner == null || repo == null) {
-                owner = validationService.extractGitHubOwner(url);
-                repo = validationService.extractGitHubRepository(url);
-            }
-
-            log.atInfo()
-                    .setMessage("Получено из GitHub - ")
-                    .addKeyValue("owner", owner)
-                    .addKeyValue("repository", repo)
-                    .log();
+        if (validation.isGitHub()) {
+            String owner =
+                    validation.getOwner() != null ? validation.getOwner() : validationService.extractGitHubOwner(url);
+            String repo = validation.getRepository() != null
+                    ? validation.getRepository()
+                    : validationService.extractGitHubRepository(url);
 
             if (owner != null && repo != null) {
                 Optional<OffsetDateTime> lastUpdate = gitHubClient.fetchLastUpdate(owner, repo);
-                return lastUpdate.orElse(null);
+                Optional<GitHubEventDetails> lastEvent = gitHubClient.fetchLastEvent(owner, repo);
+
+                if (lastUpdate.isPresent()) {
+                    log.atDebug()
+                            .setMessage("Обновление GitHub получено")
+                            .addKeyValue("url", url)
+                            .addKeyValue("lastUpdate", lastUpdate.get())
+                            .log();
+                    return new CheckResult(lastUpdate.get(), lastEvent.orElse(null));
+                }
             } else {
                 log.atWarn()
-                        .setMessage("Не удалось вытащить владельца или репозитория из ссылки GitHub")
-                        .addKeyValue("link", url)
+                        .setMessage("Не удалось извлечь владельца или репозиторий из GitHub ссылки")
+                        .addKeyValue("url", url)
                         .log();
-                return null;
             }
 
-        } else if (validationResult.isStackOverflow()) {
-            Long questionId = validationResult.getQuestionId();
-
-            if (questionId == null) {
-                questionId = validationService.extractQuestionId(url);
-            }
+        } else if (validation.isStackOverflow()) {
+            Long questionId = validation.getQuestionId() != null
+                    ? validation.getQuestionId()
+                    : validationService.extractQuestionId(url);
 
             if (questionId != null) {
-                log.atInfo()
-                        .setMessage("Получено из StackOverflow - ")
-                        .addKeyValue("questionId", questionId)
-                        .log();
                 Optional<OffsetDateTime> lastUpdate = stackOverflowClient.fetchLastUpdate(questionId);
-                return lastUpdate.orElse(null);
+                Optional<StackOverflowEventDetails> lastEvent = stackOverflowClient.fetchLastActivity(questionId);
+
+                if (lastUpdate.isPresent()) {
+                    log.atDebug()
+                            .setMessage("Обновление StackOverflow получено")
+                            .addKeyValue("url", url)
+                            .addKeyValue("lastUpdate", lastUpdate.get())
+                            .log();
+                    return new CheckResult(lastUpdate.get(), lastEvent.orElse(null));
+                }
             } else {
                 log.atWarn()
-                        .setMessage("Не удалось вытащить владельца или репозитория из ссылки StackOverflow")
-                        .addKeyValue("link", url)
+                        .setMessage("Не удалось извлечь ID вопроса из StackOverflow ссылки")
+                        .addKeyValue("url", url)
                         .log();
-                return null;
             }
-        } else {
-            log.atWarn()
-                    .setMessage("Неподдерживаемая ссылка")
-                    .addKeyValue("link", url)
-                    .log();
         }
 
         return null;
     }
 
-    public boolean doesLinkExists(String url) {
+    public boolean doesLinkExist(String url) {
         ValidationResult result = validationService.validateLink(url);
-
         if (!result.isValid()) {
             return false;
         }
 
         if (result.isGitHub()) {
             String owner = result.getOwner() != null ? result.getOwner() : validationService.extractGitHubOwner(url);
-            String repository = result.getRepository() != null
+            String repo = result.getRepository() != null
                     ? result.getRepository()
                     : validationService.extractGitHubRepository(url);
-
-            if (owner != null && repository != null) {
-                return gitHubClient.isRepositoryExist(owner, repository);
-            }
-
+            return owner != null && repo != null && gitHubClient.isRepositoryExist(owner, repo);
         } else if (result.isStackOverflow()) {
             Long questionId =
                     result.getQuestionId() != null ? result.getQuestionId() : validationService.extractQuestionId(url);
-
-            if (questionId != null) {
-                return stackOverflowClient.isQuestionExist(questionId);
-            }
+            return questionId != null && stackOverflowClient.isQuestionExist(questionId);
         }
 
         return false;
     }
+
+    public record CheckResult(OffsetDateTime lastUpdateTime, Object eventDetails) {}
 }
