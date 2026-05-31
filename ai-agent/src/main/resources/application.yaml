@@ -4,3 +4,33 @@ server:
 spring:
   application:
     name: ai-agent
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+
+app:
+  kafka:
+    raw-topic: ${KAFKA_RAW_TOPIC:link.raw-updates}
+    processed-topic: ${KAFKA_PROCESSED_TOPIC:link.processed-updates}
+    group-id: ${KAFKA_GROUP_ID:ai-agent}
+
+ai-agent:
+  filtering:
+    stop-words:
+      - spam
+      - ads
+      - promo
+      - реклама
+      - спам
+    excluded-authors:
+      - bot-user
+      - github-actions
+    min-length: 20
+  summarization:
+    threshold: 500
+    ai-provider: ${AI_PROVIDER:MOCK}
+    api-key: ${HUGGING_FACE_API_KEY:}
+    model-url: "https://api-inference.huggingface.co/models/facebook/bart-large-cnn"
+
+logging:
+  level:
+    backend.academy.linktracker.aiagent: DEBUG

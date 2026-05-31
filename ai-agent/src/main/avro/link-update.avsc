@@ -1,0 +1,51 @@
+{
+    "type": "record",
+    "name": "LinkUpdate",
+    "namespace": "backend.academy.linktracker.aiagent.model.generated",
+    "fields": [
+        {
+            "name": "id",
+            "type": "long"
+        },
+        {
+            "name": "url",
+            "type": "string"
+        },
+        {
+            "name": "description",
+            "type": "string"
+        },
+        {
+            "name": "author",
+            "type": ["null", "string"],
+            "default": null
+        },
+        {
+            "name": "tgChatIds",
+            "type": {
+                "type": "array",
+                "items": "long"
+            }
+        },
+        {
+            "name": "eventType",
+            "type": {
+                "type": "enum",
+                "name": "EventType",
+                "symbols": ["GITHUB", "STACKOVERFLOW"]
+            }
+        },
+        {
+            "name": "createdAt",
+            "type": {
+                "type": "long",
+                "logicalType": "timestamp-millis"
+            }
+        },
+        {
+            "name": "priority",
+            "type": ["null", "string"],
+            "default": null
+        }
+    ]
+}
