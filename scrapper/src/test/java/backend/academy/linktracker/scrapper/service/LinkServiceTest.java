@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
+import backend.academy.linktracker.scrapper.configuration.TestKafkaConfig;
 import backend.academy.linktracker.scrapper.dto.service.ReturningLinkResponse;
 import backend.academy.linktracker.scrapper.dto.service.TrackLinkRequest;
 import backend.academy.linktracker.scrapper.dto.service.UntrackLinkRequest;
@@ -23,11 +24,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
 @DisplayName("Тесты сервиса ссылок")
+@Import(TestKafkaConfig.class)
 class LinkServiceTest extends BaseIntegrationTest {
 
     @Autowired
@@ -113,7 +116,7 @@ class LinkServiceTest extends BaseIntegrationTest {
         when(linkCheckerService.doesLinkExist(url)).thenReturn(false);
 
         assertThatThrownBy(() -> linkService.trackLink(request))
-                .isInstanceOf(LinkNotExistsOrInaccessibleException.class);
+            .isInstanceOf(LinkNotExistsOrInaccessibleException.class);
     }
 
     @Test
@@ -144,7 +147,7 @@ class LinkServiceTest extends BaseIntegrationTest {
         UntrackLinkRequest request = new UntrackLinkRequest(chatId, url);
 
         assertThatThrownBy(() -> linkService.untrackLink(request))
-                .isInstanceOf(backend.academy.linktracker.scrapper.exceptions.LinkNotFoundException.class);
+            .isInstanceOf(backend.academy.linktracker.scrapper.exceptions.LinkNotFoundException.class);
     }
 
     @Test

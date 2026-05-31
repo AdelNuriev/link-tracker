@@ -31,11 +31,11 @@ app:
   database:
     provider: ${DB_PROVIDER:jpa}
   stackoverflow:
-    key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
-    access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    key: ${STACKOVERFLOW_KEY}
+    access-token: ${STACKOVERFLOW_ACCESS_KEY}
     api-base-url: "https://api.stackexchange.com/2.3"
   github:
-    token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+    token: ${GITHUB_TOKEN}
     api-base-url: "https://api.github.com"
   scheduler:
     enabled: true
@@ -45,6 +45,10 @@ app:
     staleThreshold: 3600000
   bot:
     base-url: ${BOT_URL:https://localhost:8080/api}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8083}
+    link-updates-topic: ${KAFKA_LINK_UPDATES_TOPIC:link-updates}
   validation:
     github:
       url-pattern: "^(https?://)?(www\\.)?github\\.com/[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+(/.*)?$"

@@ -4,9 +4,9 @@ import org.springframework.boot.SpringApplication;
 
 public class TestScrapperApplication {
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         SpringApplication.from(ScrapperApplication::main)
-                .with(TestcontainersConfiguration.class)
-                .run(args);
+            .with(TestcontainersConfiguration.class)
+            .run(args);
     }
 }

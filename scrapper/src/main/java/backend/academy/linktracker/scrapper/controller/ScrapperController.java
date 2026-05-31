@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.controller;
 import backend.academy.linktracker.scrapper.dto.service.ReturningLinkResponse;
 import backend.academy.linktracker.scrapper.dto.service.TrackLinkRequest;
 import backend.academy.linktracker.scrapper.dto.service.UntrackLinkRequest;
+import backend.academy.linktracker.scrapper.exceptions.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.service.ChatService;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import jakarta.validation.Valid;

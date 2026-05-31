@@ -1,0 +1,38 @@
+{
+    "type": "record",
+    "name": "LinkUpdate",
+    "namespace": "backend.academy.linktracker.kafka.model.generated",
+    "fields": [
+        {
+            "name": "id",
+            "type": "long"
+        },
+        {
+            "name": "url",
+            "type": "string"
+        },
+        {
+            "name": "chatId",
+            "type": "long"
+        },
+        {
+            "name": "description",
+            "type": "string"
+        },
+        {
+            "name": "eventType",
+            "type": {
+                "name": "EventType",
+                "type": "enum",
+                "symbols": ["GITHUB", "STACKOVERFLOW"]
+            }
+        },
+        {
+            "name": "createdAt",
+            "type": {
+                "type": "long",
+                "logicalType": "timestamp-millis"
+            }
+        }
+    ]
+}

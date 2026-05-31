@@ -10,13 +10,17 @@ spring:
 app:
   telegram:
     url: https://api.telegram.org/bot
-    token: ${TELEGRAM_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+    token: ${TELEGRAM_TOKEN}
     update-listener-sleep: 1s
     debug: true
   scrapper:
     base-url: ${SCRAPPER_URL:http://localhost:8081/api}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8083}
+    link-updates-topic: ${KAFKA_LINK_UPDATES_TOPIC:link-updates}
+    group-id: ${KAFKA_GROUP_ID:link-tracker-bot}
 
 logging:
   level:
     backend.academy.linktracker.bot: DEBUG
-

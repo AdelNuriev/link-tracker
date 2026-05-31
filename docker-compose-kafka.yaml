@@ -1,0 +1,44 @@
+version: '3.8'
+services:
+  kafka-1:
+    image: apache/kafka:3.9.1
+    hostname: kafka
+    container_name: kafka-1
+    ports:
+      - "19092:19092"
+    environment:
+      - KAFKA_NODE_ID=0
+      - KAFKA_PROCESS_ROLES=controller,broker
+      - KAFKA_CONTROLLER_QUORUM_VOTERS=0@kafka-1:9093
+      - KAFKA_LISTENERS=BROKER://kafka-1:9092,CONTROLLER://kafka-1:9093,DOCKER://0.0.0.0:19092
+      - KAFKA_ADVERTISED_LISTENERS=BROKER://kafka-1:9092,DOCKER://localhost:19092
+      - KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,BROKER:PLAINTEXT,DOCKER:PLAINTEXT
+      - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
+      - KAFKA_INTER_BROKER_LISTENER_NAME=BROKER
+      - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1
+      - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports:
+      - "8082:8080"
+    environment:
+      DYNAMIC_CONFIG_ENABLED: 'true'
+    volumes:
+      - ./kui/single-broker-config.yml:/etc/kafkaui/config.yaml
+      - ./kui/single-broker-config.yml:/etc/kafkaui/dynamic_config.yaml
+
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.7.8
+    hostname: schema-registry
+    container_name: schema-registry
+    depends_on:
+      - kafka-1
+    ports:
+      - "8083:8081"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://schema-registry:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka-1:9092,DOCKER://localhost:19092
+      SCHEMA_REGISTRY_DEBUG: 'true'
