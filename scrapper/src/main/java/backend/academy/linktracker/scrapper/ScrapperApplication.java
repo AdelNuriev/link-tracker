@@ -1,13 +1,10 @@
 package backend.academy.linktracker.scrapper;
 
-import backend.academy.linktracker.scrapper.properties.AppKafkaProperties;
-import backend.academy.linktracker.scrapper.properties.BotProperties;
-import backend.academy.linktracker.scrapper.properties.SchedulerProperties;
-import backend.academy.linktracker.scrapper.properties.ValidationProperties;
-import backend.academy.linktracker.scrapper.properties.ValkeyProperties;
+import backend.academy.linktracker.scrapper.properties.*;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
 @EnableConfigurationProperties({
@@ -15,8 +12,10 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
     ValidationProperties.class,
     AppKafkaProperties.class,
     BotProperties.class,
-    ValkeyProperties.class
+    ValkeyProperties.class,
+    ResilienceProperties.class
 })
+@EnableScheduling
 public class ScrapperApplication {
     public static void main(String[] args) {
         SpringApplication.run(ScrapperApplication.class, args);
