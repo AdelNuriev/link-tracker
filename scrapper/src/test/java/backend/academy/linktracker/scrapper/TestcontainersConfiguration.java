@@ -1,6 +1,9 @@
 package backend.academy.linktracker.scrapper;
 
 import backend.academy.linktracker.kafka.model.generated.LinkUpdate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
@@ -11,9 +14,6 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
@@ -21,9 +21,9 @@ public class TestcontainersConfiguration {
     @Bean(destroyMethod = "stop")
     public PostgreSQLContainer<?> postgresContainer() {
         PostgreSQLContainer<?> container = new PostgreSQLContainer<>(DockerImageName.parse("postgres:16-alpine"))
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
+                .withDatabaseName("testdb")
+                .withUsername("test")
+                .withPassword("test");
         container.start();
         return container;
     }
@@ -31,11 +31,11 @@ public class TestcontainersConfiguration {
     @Bean(destroyMethod = "stop")
     public KafkaContainer kafkaContainer() {
         KafkaContainer container = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.5.0"))
-            .withEnv("KAFKA_AUTO_CREATE_TOPICS_ENABLE", "true");
+                .withEnv("KAFKA_AUTO_CREATE_TOPICS_ENABLE", "true");
         container.start();
 
-        try (AdminClient admin = AdminClient.create(Map.of(
-            AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, container.getBootstrapServers()))) {
+        try (AdminClient admin = AdminClient.create(
+                Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, container.getBootstrapServers()))) {
             admin.createTopics(List.of(new NewTopic("test-link-updates", 1, (short) 1)));
         } catch (Exception e) {
             // Topic might already exist

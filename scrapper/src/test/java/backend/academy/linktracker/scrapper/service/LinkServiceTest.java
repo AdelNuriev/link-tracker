@@ -116,7 +116,7 @@ class LinkServiceTest extends BaseIntegrationTest {
         when(linkCheckerService.doesLinkExist(url)).thenReturn(false);
 
         assertThatThrownBy(() -> linkService.trackLink(request))
-            .isInstanceOf(LinkNotExistsOrInaccessibleException.class);
+                .isInstanceOf(LinkNotExistsOrInaccessibleException.class);
     }
 
     @Test
@@ -147,7 +147,7 @@ class LinkServiceTest extends BaseIntegrationTest {
         UntrackLinkRequest request = new UntrackLinkRequest(chatId, url);
 
         assertThatThrownBy(() -> linkService.untrackLink(request))
-            .isInstanceOf(backend.academy.linktracker.scrapper.exceptions.LinkNotFoundException.class);
+                .isInstanceOf(backend.academy.linktracker.scrapper.exceptions.LinkNotFoundException.class);
     }
 
     @Test

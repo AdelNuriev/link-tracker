@@ -17,21 +17,18 @@ public class LinkUpdateConsumer {
 
     private final TelegramBot telegramBot;
 
-    @KafkaListener(
-        topics = "${app.kafka.link-updates-topic}",
-        containerFactory = "kafkaListenerContainerFactory"
-    )
+    @KafkaListener(topics = "${app.kafka.link-updates-topic}", containerFactory = "kafkaListenerContainerFactory")
     public void consume(ConsumerRecord<Long, LinkUpdate> record, Acknowledgment acknowledgment) {
         LinkUpdate update = record.value();
-        log.info("Получено обновление из Kafka: url={}, chatId={}, eventType={}",
-            update.getUrl(), update.getChatId(), update.getEventType());
+        log.info(
+                "Получено обновление из Kafka: url={}, chatId={}, eventType={}",
+                update.getUrl(),
+                update.getChatId(),
+                update.getEventType());
         try {
             String message = String.format(
-                "Обновление по ссылке %s%n%n%s%n%n Время: %s",
-                update.getUrl(),
-                update.getDescription(),
-                update.getCreatedAt()
-            );
+                    "Обновление по ссылке %s%n%n%s%n%n Время: %s",
+                    update.getUrl(), update.getDescription(), update.getCreatedAt());
             telegramBot.execute(new SendMessage(update.getChatId(), message));
             log.info("Уведомление отправлено в Telegram: chatId={}", update.getChatId());
             acknowledgment.acknowledge();

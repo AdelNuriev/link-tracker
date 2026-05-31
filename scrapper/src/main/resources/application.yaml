@@ -49,6 +49,18 @@ app:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
     schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8083}
     link-updates-topic: ${KAFKA_LINK_UPDATES_TOPIC:link-updates}
+  valkey:
+    cluster:
+      nodes:
+        - valkey-1:6379
+        - valkey-2:6379
+        - valkey-3:6379
+    cache:
+      ttl: 60s
+      max-idle-connections: 8
+      min-idle-connections: 2
+      connection-timeout: 5000ms
+      command-timeout: 2000ms
   validation:
     github:
       url-pattern: "^(https?://)?(www\\.)?github\\.com/[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+(/.*)?$"

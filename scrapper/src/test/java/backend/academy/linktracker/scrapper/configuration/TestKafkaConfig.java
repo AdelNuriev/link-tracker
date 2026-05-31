@@ -1,18 +1,19 @@
 package backend.academy.linktracker.scrapper.configuration;
 
-import backend.academy.linktracker.kafka.model.generated.LinkUpdate;
-import backend.academy.linktracker.scrapper.properties.AppKafkaProperties;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Primary;
-import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.kafka.support.SendResult;
-import java.util.concurrent.CompletableFuture;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import backend.academy.linktracker.kafka.model.generated.LinkUpdate;
+import backend.academy.linktracker.scrapper.properties.AppKafkaProperties;
+import java.util.concurrent.CompletableFuture;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 
 @TestConfiguration
 public class TestKafkaConfig {
@@ -26,8 +27,7 @@ public class TestKafkaConfig {
         @SuppressWarnings("unchecked")
         CompletableFuture<SendResult<Long, LinkUpdate>> future = mock(CompletableFuture.class);
 
-        when(mock.send(anyString(), anyLong(), any(LinkUpdate.class)))
-            .thenReturn(future);
+        when(mock.send(anyString(), anyLong(), any(LinkUpdate.class))).thenReturn(future);
 
         return mock;
     }

@@ -85,14 +85,6 @@
         <spotless-maven-plugin.version>3.2.1</spotless-maven-plugin.version>
     </properties>
 
-    <repositories>
-        <repository>
-            <id>confluent</id>
-            <name>Confluent Maven Repository</name>
-            <url>https://packages.confluent.io/maven/</url>
-        </repository>
-    </repositories>
-
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -256,6 +248,14 @@
             <scope>provided</scope>
         </dependency>
     </dependencies>
+
+    <repositories>
+        <repository>
+            <id>confluent</id>
+            <name>Confluent Maven Repository</name>
+            <url>https://packages.confluent.io/maven/</url>
+        </repository>
+    </repositories>
 
     <build>
         <pluginManagement>

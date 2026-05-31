@@ -54,75 +54,75 @@ public class LinkUpdateScheduler {
             return;
         }
         log.atInfo()
-            .setMessage("Найдены ссылки для проверки")
-            .addKeyValue("count", staleLinks.size())
-            .log();
+                .setMessage("Найдены ссылки для проверки")
+                .addKeyValue("count", staleLinks.size())
+                .log();
         List<List<Link>> batches = partition(staleLinks, properties.getBatchSize());
         List<FailedLinkReport> failures = new CopyOnWriteArrayList<>();
         for (List<Link> batch : batches) {
             List<CompletableFuture<Void>> futures = batch.stream()
-                .map(link -> CompletableFuture.runAsync(() -> processLink(link, failures), executor))
-                .toList();
+                    .map(link -> CompletableFuture.runAsync(() -> processLink(link, failures), executor))
+                    .toList();
             CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
         }
         if (!failures.isEmpty()) {
             log.atWarn()
-                .setMessage("Обработка некоторых ссылок завершилась с ошибкой")
-                .addKeyValue("failedCount", failures.size())
-                .addKeyValue("failures", failures)
-                .log();
+                    .setMessage("Обработка некоторых ссылок завершилась с ошибкой")
+                    .addKeyValue("failedCount", failures.size())
+                    .addKeyValue("failures", failures)
+                    .log();
         }
         log.atInfo()
-            .setMessage("Проверка обновлений завершена")
-            .addKeyValue("processedCount", staleLinks.size())
-            .addKeyValue("failedCount", failures.size())
-            .log();
+                .setMessage("Проверка обновлений завершена")
+                .addKeyValue("processedCount", staleLinks.size())
+                .addKeyValue("failedCount", failures.size())
+                .log();
     }
 
     private void processLink(Link link, List<FailedLinkReport> failures) {
         try {
             log.atDebug()
-                .setMessage("Обработка ссылки")
-                .addKeyValue("linkId", link.getId())
-                .addKeyValue("url", link.getUrl())
-                .log();
-            LinkCheckerService.CheckResult checkResult = linkChecker.checkForUpdates(link.getUrl());
-            if (checkResult == null) {
-                log.atDebug()
-                    .setMessage("Результат проверки отсутствует")
+                    .setMessage("Обработка ссылки")
                     .addKeyValue("linkId", link.getId())
                     .addKeyValue("url", link.getUrl())
                     .log();
+            LinkCheckerService.CheckResult checkResult = linkChecker.checkForUpdates(link.getUrl());
+            if (checkResult == null) {
+                log.atDebug()
+                        .setMessage("Результат проверки отсутствует")
+                        .addKeyValue("linkId", link.getId())
+                        .addKeyValue("url", link.getUrl())
+                        .log();
                 return;
             }
             link.setCheckedAt(OffsetDateTime.now());
             if (link.getUpdatedAt() == null || checkResult.lastUpdateTime().isAfter(link.getUpdatedAt())) {
                 log.atInfo()
-                    .setMessage("Обнаружено обновление ссылки")
-                    .addKeyValue("linkId", link.getId())
-                    .addKeyValue("url", link.getUrl())
-                    .addKeyValue("oldUpdateTime", link.getUpdatedAt())
-                    .addKeyValue("newUpdateTime", checkResult.lastUpdateTime())
-                    .log();
+                        .setMessage("Обнаружено обновление ссылки")
+                        .addKeyValue("linkId", link.getId())
+                        .addKeyValue("url", link.getUrl())
+                        .addKeyValue("oldUpdateTime", link.getUpdatedAt())
+                        .addKeyValue("newUpdateTime", checkResult.lastUpdateTime())
+                        .log();
                 link.setUpdatedAt(checkResult.lastUpdateTime());
                 linkRepository.save(link);
                 notifySubscribers(link, checkResult.eventDetails());
             } else {
                 linkRepository.save(link);
                 log.atDebug()
-                    .setMessage("Обновлений не обнаружено")
-                    .addKeyValue("linkId", link.getId())
-                    .addKeyValue("url", link.getUrl())
-                    .log();
+                        .setMessage("Обновлений не обнаружено")
+                        .addKeyValue("linkId", link.getId())
+                        .addKeyValue("url", link.getUrl())
+                        .log();
             }
         } catch (Exception e) {
             failures.add(new FailedLinkReport(link.getId(), link.getUrl(), e.getMessage()));
             log.atError()
-                .setMessage("Ошибка при обработке ссылки")
-                .addKeyValue("linkId", link.getId())
-                .addKeyValue("url", link.getUrl())
-                .setCause(e)
-                .log();
+                    .setMessage("Ошибка при обработке ссылки")
+                    .addKeyValue("linkId", link.getId())
+                    .addKeyValue("url", link.getUrl())
+                    .setCause(e)
+                    .log();
         }
     }
 
@@ -132,13 +132,13 @@ public class LinkUpdateScheduler {
         EventType eventType = determineEventType(details);
         for (Chat chat : chats) {
             LinkUpdate update = LinkUpdate.newBuilder()
-                .setId(link.getId())
-                .setUrl(link.getUrl())
-                .setChatId(chat.getId())
-                .setDescription(description)
-                .setEventType(eventType)
-                .setCreatedAt(Instant.now())
-                .build();
+                    .setId(link.getId())
+                    .setUrl(link.getUrl())
+                    .setChatId(chat.getId())
+                    .setDescription(description)
+                    .setEventType(eventType)
+                    .setCreatedAt(Instant.now())
+                    .build();
             kafkaTemplate.send(kafkaProperties.getLinkUpdatesTopic(), chat.getId(), update);
             log.info("Сообщение отправлено в Kafka: link={}, chatId={}", link.getUrl(), chat.getId());
         }
@@ -147,21 +147,21 @@ public class LinkUpdateScheduler {
     private String buildDescription(Object details, String url) {
         if (details instanceof GitHubEventDetails gh) {
             return String.format(
-                "Обновление в GitHub репозитории\nСсылка: %s\nТип события: %s\nНазвание: %s\nПользователь: %s\nВремя создания: %s\nПревью: %s",
-                url,
-                gh.eventType(),
-                gh.title(),
-                gh.userLogin(),
-                gh.createdAt(),
-                gh.previewBody() != null ? gh.previewBody() : "Нет описания");
+                    "Обновление в GitHub репозитории\nСсылка: %s\nТип события: %s\nНазвание: %s\nПользователь: %s\nВремя создания: %s\nПревью: %s",
+                    url,
+                    gh.eventType(),
+                    gh.title(),
+                    gh.userLogin(),
+                    gh.createdAt(),
+                    gh.previewBody() != null ? gh.previewBody() : "Нет описания");
         } else if (details instanceof StackOverflowEventDetails so) {
             return String.format(
-                "Обновление в StackOverflow вопросе\nСсылка: %s\nТема вопроса: %s\nПользователь: %s\nВремя создания: %s\nПревью: %s",
-                url,
-                so.questionTitle(),
-                so.userDisplayName(),
-                so.creationDate(),
-                so.previewBody() != null ? so.previewBody() : "Нет содержимого");
+                    "Обновление в StackOverflow вопросе\nСсылка: %s\nТема вопроса: %s\nПользователь: %s\nВремя создания: %s\nПревью: %s",
+                    url,
+                    so.questionTitle(),
+                    so.userDisplayName(),
+                    so.creationDate(),
+                    so.previewBody() != null ? so.previewBody() : "Нет содержимого");
         } else {
             return String.format("Обнаружены обновления по ссылке %s", url);
         }
