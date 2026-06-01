@@ -5,12 +5,12 @@ import backend.academy.linktracker.ai.model.ProcessedLinkUpdate;
 import backend.academy.linktracker.ai.model.RawLinkUpdate;
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import backend.academy.linktracker.ai.properties.AiAgentProperties.Priority;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
@@ -22,14 +22,12 @@ public class GroupingProcessor {
 
     public void addUpdate(RawLinkUpdate update, Priority priority) {
         for (Long chatId : update.getTgChatIds()) {
-            GroupedUpdate grouped = groupedUpdates.computeIfAbsent(chatId, id ->
-                    GroupedUpdate.builder()
-                            .chatId(id)
-                            .updates(new java.util.ArrayList<>())
-                            .maxPriority(Priority.LOW)
-                            .lastUpdateTime(System.currentTimeMillis())
-                            .build()
-            );
+            GroupedUpdate grouped = groupedUpdates.computeIfAbsent(chatId, id -> GroupedUpdate.builder()
+                    .chatId(id)
+                    .updates(new java.util.ArrayList<>())
+                    .maxPriority(Priority.LOW)
+                    .lastUpdateTime(System.currentTimeMillis())
+                    .build());
             grouped.addUpdate(update, priority);
 
             log.atDebug()
@@ -52,9 +50,7 @@ public class GroupingProcessor {
             GroupedUpdate grouped = entry.getValue();
             if (grouped.isExpired(windowMs)) {
                 ProcessedLinkUpdate processed = grouped.toProcessedUpdate(
-                        grouped.getUpdates().getFirst().getEventType(),
-                        System.currentTimeMillis()
-                );
+                        grouped.getUpdates().getFirst().getEventType(), System.currentTimeMillis());
                 result.add(processed);
                 expiredKeys.add(entry.getKey());
 
@@ -80,9 +76,7 @@ public class GroupingProcessor {
         for (Map.Entry<Long, GroupedUpdate> entry : groupedUpdates.entrySet()) {
             GroupedUpdate grouped = entry.getValue();
             ProcessedLinkUpdate processed = grouped.toProcessedUpdate(
-                    grouped.getUpdates().getFirst().getEventType(),
-                    System.currentTimeMillis()
-            );
+                    grouped.getUpdates().getFirst().getEventType(), System.currentTimeMillis());
             result.add(processed);
 
             log.atDebug()

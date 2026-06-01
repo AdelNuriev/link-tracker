@@ -37,12 +37,7 @@ public class HuggingFaceClient {
             String requestBody = String.format("{\"inputs\": \"%s\"}", escapeJson(text));
 
             HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
-            ResponseEntity<String> response = restTemplate.exchange(
-                    modelUrl,
-                    HttpMethod.POST,
-                    entity,
-                    String.class
-            );
+            ResponseEntity<String> response = restTemplate.exchange(modelUrl, HttpMethod.POST, entity, String.class);
 
             if (response.getBody() != null) {
                 log.atDebug()
@@ -72,9 +67,7 @@ public class HuggingFaceClient {
     }
 
     private String escapeJson(String text) {
-        return text.replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r");
+        return text.replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "\\r");
     }
 
     private String parseSummary(String response) {

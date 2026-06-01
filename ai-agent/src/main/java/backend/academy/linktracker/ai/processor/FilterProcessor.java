@@ -1,7 +1,7 @@
 package backend.academy.linktracker.ai.processor;
 
-import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import backend.academy.linktracker.ai.model.RawLinkUpdate;
+import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -15,9 +15,7 @@ public class FilterProcessor {
 
     public boolean shouldProcess(RawLinkUpdate update) {
         if (update == null) {
-            log.atWarn()
-                    .setMessage("Обновление равно null")
-                    .log();
+            log.atWarn().setMessage("Обновление равно null").log();
             return false;
         }
 

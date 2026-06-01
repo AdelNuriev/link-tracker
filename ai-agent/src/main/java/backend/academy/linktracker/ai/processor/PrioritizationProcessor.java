@@ -15,9 +15,7 @@ public class PrioritizationProcessor {
 
     public Priority determinePriority(String text) {
         if (text == null || text.isEmpty()) {
-            log.atDebug()
-                    .setMessage("Пустой текст, приоритет MEDIUM")
-                    .log();
+            log.atDebug().setMessage("Пустой текст, приоритет MEDIUM").log();
             return Priority.MEDIUM;
         }
 

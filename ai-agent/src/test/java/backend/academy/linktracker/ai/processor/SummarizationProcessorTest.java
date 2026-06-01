@@ -1,5 +1,7 @@
 package backend.academy.linktracker.ai.processor;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.ai.client.HuggingFaceClient;
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import org.junit.jupiter.api.BeforeEach;
@@ -8,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Тесты суммаризации обновлений")

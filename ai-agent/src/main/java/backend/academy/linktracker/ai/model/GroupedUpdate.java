@@ -1,14 +1,16 @@
 package backend.academy.linktracker.ai.model;
 
 import backend.academy.linktracker.ai.properties.AiAgentProperties.Priority;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
@@ -39,10 +41,7 @@ public class GroupedUpdate {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < updates.size(); i++) {
             RawLinkUpdate update = updates.get(i);
-            sb.append(i + 1)
-                    .append(". ")
-                    .append(update.getDescription())
-                    .append("\n");
+            sb.append(i + 1).append(". ").append(update.getDescription()).append("\n");
         }
         return sb.toString();
     }

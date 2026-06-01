@@ -2,7 +2,8 @@ package backend.academy.linktracker.ai.integration;
 
 import backend.academy.linktracker.ai.AiAgentApplication;
 import backend.academy.linktracker.ai.model.RawLinkUpdate;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,8 +14,6 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
-import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @Testcontainers
 @SpringBootTest(classes = AiAgentApplication.class)
@@ -22,7 +21,8 @@ import java.util.concurrent.TimeUnit;
 @DisplayName("Интеграционные тесты AI Agent")
 class AiAgentIntegrationTest {
 
-    private static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.5.0"));
+    private static final KafkaContainer KAFKA =
+            new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.5.0"));
 
     @Autowired
     private KafkaTemplate<Long, Object> kafkaTemplate;

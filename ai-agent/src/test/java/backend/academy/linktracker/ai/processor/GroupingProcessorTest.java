@@ -1,15 +1,15 @@
 package backend.academy.linktracker.ai.processor;
 
-import backend.academy.linktracker.ai.model.GroupedUpdate;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.ai.model.ProcessedLinkUpdate;
 import backend.academy.linktracker.ai.model.RawLinkUpdate;
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import backend.academy.linktracker.ai.properties.AiAgentProperties.Priority;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import java.util.List;
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Тесты группировки обновлений")
 class GroupingProcessorTest {

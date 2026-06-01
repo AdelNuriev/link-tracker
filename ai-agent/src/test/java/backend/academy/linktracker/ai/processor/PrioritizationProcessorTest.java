@@ -1,12 +1,13 @@
 package backend.academy.linktracker.ai.processor;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.ai.properties.AiAgentProperties;
 import backend.academy.linktracker.ai.properties.AiAgentProperties.Priority;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import java.util.List;
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("Тесты приоритизации обновлений")
 class PrioritizationProcessorTest {

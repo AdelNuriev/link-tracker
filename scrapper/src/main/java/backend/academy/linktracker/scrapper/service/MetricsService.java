@@ -5,12 +5,12 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
@@ -30,9 +30,9 @@ public class MetricsService {
         AtomicLong gauge = linksOnTrackGauges.computeIfAbsent(trackedSource, key -> {
             AtomicLong value = new AtomicLong(0);
             Gauge.builder("links_on_track_total", value, AtomicLong::doubleValue)
-                .tag("tracked_source", key)
-                .description("Количество ссылок в БД, поставленных на мониторинг")
-                .register(meterRegistry);
+                    .tag("tracked_source", key)
+                    .description("Количество ссылок в БД, поставленных на мониторинг")
+                    .register(meterRegistry);
             return value;
         });
         gauge.set(count);
@@ -40,15 +40,13 @@ public class MetricsService {
 
     public Timer.Sample startRequestDuration(String scope, String scopeType) {
         String key = scope + ":" + scopeType;
-        Timer timer = requestDurationTimers.computeIfAbsent(key, k ->
-            Timer.builder("request_duration_ms_total")
+        Timer timer = requestDurationTimers.computeIfAbsent(key, k -> Timer.builder("request_duration_ms_total")
                 .tag("scope", scope)
                 .tag("scope_type", scopeType)
                 .description("Длительность одной операции в миллисекундах")
                 .publishPercentileHistogram(true)
                 .publishPercentiles(0.5, 0.95, 0.99)
-                .register(meterRegistry)
-        );
+                .register(meterRegistry));
         return Timer.start(meterRegistry);
     }
 
@@ -62,9 +60,9 @@ public class MetricsService {
 
     public void incrementApiRequests(String source) {
         Counter.builder("api_requests_total")
-            .tag("source", source)
-            .description("Счетчик пришедших к API запросов")
-            .register(meterRegistry)
-            .increment();
+                .tag("source", source)
+                .description("Счетчик пришедших к API запросов")
+                .register(meterRegistry)
+                .increment();
     }
 }

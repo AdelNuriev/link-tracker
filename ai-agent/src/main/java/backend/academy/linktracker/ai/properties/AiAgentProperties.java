@@ -1,11 +1,11 @@
 package backend.academy.linktracker.ai.properties;
 
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
-import java.util.ArrayList;
-import java.util.List;
 
 @Getter
 @Setter
@@ -48,11 +48,15 @@ public class AiAgentProperties {
     }
 
     public enum AiProvider {
-        MOCK, HUGGING_FACE, YANDEX_GPT
+        MOCK,
+        HUGGING_FACE,
+        YANDEX_GPT
     }
 
     public enum Priority {
-        HIGH, MEDIUM, LOW;
+        HIGH,
+        MEDIUM,
+        LOW;
 
         public static Priority max(Priority a, Priority b) {
             if (a == HIGH || b == HIGH) return HIGH;

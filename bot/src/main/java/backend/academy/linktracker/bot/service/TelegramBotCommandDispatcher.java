@@ -3,11 +3,11 @@ package backend.academy.linktracker.bot.service;
 import backend.academy.linktracker.bot.command.BotCommand;
 import backend.academy.linktracker.bot.command.UserInputProcessor;
 import io.micrometer.core.instrument.Timer;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
@@ -19,10 +19,10 @@ public class TelegramBotCommandDispatcher {
     private final BotMetricsService botMetricsService;
 
     public TelegramBotCommandDispatcher(
-        List<BotCommand> commands,
-        UserInputProcessor userInputProcessor,
-        UserStateService userStateService,
-        BotMetricsService botMetricsService) {
+            List<BotCommand> commands,
+            UserInputProcessor userInputProcessor,
+            UserStateService userStateService,
+            BotMetricsService botMetricsService) {
         this.commandMap = commands.stream().collect(Collectors.toMap(BotCommand::getCommandSyntax, cmd -> cmd));
         this.userInputProcessor = userInputProcessor;
         this.userStateService = userStateService;

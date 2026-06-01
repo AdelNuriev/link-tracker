@@ -9,6 +9,7 @@ import backend.academy.linktracker.ai.processor.PrioritizationProcessor;
 import backend.academy.linktracker.ai.processor.SummarizationProcessor;
 import backend.academy.linktracker.ai.properties.AiAgentProperties.Priority;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -18,7 +19,6 @@ import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import java.util.List;
 
 @Slf4j
 @Component
@@ -35,34 +35,31 @@ public class LinkUpdateConsumer {
     private final ObjectMapper objectMapper;
 
     @KafkaListener(
-        topics = "${app.kafka.raw-topic:link.raw-updates}",
-        containerFactory = "kafkaListenerContainerFactory"
-    )
+            topics = "${app.kafka.raw-topic:link.raw-updates}",
+            containerFactory = "kafkaListenerContainerFactory")
     public void consume(ConsumerRecord<Long, RawLinkUpdate> record, Acknowledgment acknowledgment) {
         RawLinkUpdate update = record.value();
 
         log.atInfo()
-            .setMessage("Получено сообщение из Kafka")
-            .addKeyValue("topic", record.topic())
-            .addKeyValue("partition", record.partition())
-            .addKeyValue("offset", record.offset())
-            .addKeyValue("id", update != null ? update.getId() : "null")
-            .log();
+                .setMessage("Получено сообщение из Kafka")
+                .addKeyValue("topic", record.topic())
+                .addKeyValue("partition", record.partition())
+                .addKeyValue("offset", record.offset())
+                .addKeyValue("id", update != null ? update.getId() : "null")
+                .log();
 
         try {
             if (update == null) {
-                log.atWarn()
-                    .setMessage("Получено пустое сообщение")
-                    .log();
+                log.atWarn().setMessage("Получено пустое сообщение").log();
                 acknowledgment.acknowledge();
                 return;
             }
 
             if (!filterProcessor.shouldProcess(update)) {
                 log.atDebug()
-                    .setMessage("Обновление отфильтровано, не отправляется в processed топик")
-                    .addKeyValue("id", update.getId())
-                    .log();
+                        .setMessage("Обновление отфильтровано, не отправляется в processed топик")
+                        .addKeyValue("id", update.getId())
+                        .log();
                 acknowledgment.acknowledge();
                 return;
             }
@@ -74,32 +71,32 @@ public class LinkUpdateConsumer {
             groupingProcessor.addUpdate(update, priority);
 
             log.atDebug()
-                .setMessage("Обновление добавлено в группировщик")
-                .addKeyValue("id", update.getId())
-                .addKeyValue("priority", priority)
-                .addKeyValue("tgChatIds", update.getTgChatIds())
-                .log();
+                    .setMessage("Обновление добавлено в группировщик")
+                    .addKeyValue("id", update.getId())
+                    .addKeyValue("priority", priority)
+                    .addKeyValue("tgChatIds", update.getTgChatIds())
+                    .log();
 
             List<ProcessedLinkUpdate> expiredGroups = groupingProcessor.flushExpiredGroups();
             for (ProcessedLinkUpdate processedUpdate : expiredGroups) {
                 kafkaTemplate.send(kafkaProducerConfig.getProcessedTopic(), processedUpdate.getId(), processedUpdate);
                 log.atInfo()
-                    .setMessage("Сгруппированное обновление отправлено в Kafka")
-                    .addKeyValue("id", processedUpdate.getId())
-                    .addKeyValue("topic", kafkaProducerConfig.getProcessedTopic())
-                    .addKeyValue("updatesCount", "multiple")
-                    .addKeyValue("priority", processedUpdate.getPriority())
-                    .log();
+                        .setMessage("Сгруппированное обновление отправлено в Kafka")
+                        .addKeyValue("id", processedUpdate.getId())
+                        .addKeyValue("topic", kafkaProducerConfig.getProcessedTopic())
+                        .addKeyValue("updatesCount", "multiple")
+                        .addKeyValue("priority", processedUpdate.getPriority())
+                        .log();
             }
 
             acknowledgment.acknowledge();
 
         } catch (Exception e) {
             log.atError()
-                .setMessage("Ошибка при обработке сообщения")
-                .addKeyValue("id", update != null ? update.getId() : "null")
-                .setCause(e)
-                .log();
+                    .setMessage("Ошибка при обработке сообщения")
+                    .addKeyValue("id", update != null ? update.getId() : "null")
+                    .setCause(e)
+                    .log();
             acknowledgment.acknowledge();
         }
     }
@@ -110,10 +107,10 @@ public class LinkUpdateConsumer {
         for (ProcessedLinkUpdate processedUpdate : pendingGroups) {
             kafkaTemplate.send(kafkaProducerConfig.getProcessedTopic(), processedUpdate.getId(), processedUpdate);
             log.atDebug()
-                .setMessage("Оставшиеся группы отправлены по расписанию")
-                .addKeyValue("id", processedUpdate.getId())
-                .addKeyValue("topic", kafkaProducerConfig.getProcessedTopic())
-                .log();
+                    .setMessage("Оставшиеся группы отправлены по расписанию")
+                    .addKeyValue("id", processedUpdate.getId())
+                    .addKeyValue("topic", kafkaProducerConfig.getProcessedTopic())
+                    .log();
         }
     }
 }
