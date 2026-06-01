@@ -28,16 +28,17 @@ build:
     - ./mvnw package -DskipTests=true -Djacoco.skip=true -T 2C
   artifacts:
     paths:
-      - bot/target/*.jar
-      - scrapper/target/*.jar
-      - ai-agent/target/*.jar
+      - bot/target/bot-*.jar
+      - scrapper/target/scrapper-*.jar
+      - ai-agent/target/ai-agent-*.jar
     expire_in: 1 hour
+    when: on_success
 
 lint:
   stage: lint
   needs:
     - build
-  timeout: 30m
+  timeout: 15m
   script:
     - ./mvnw compile -am spotless:check modernizer:modernizer spotbugs:check pmd:check pmd:cpd-check -DskipTests=true
 
