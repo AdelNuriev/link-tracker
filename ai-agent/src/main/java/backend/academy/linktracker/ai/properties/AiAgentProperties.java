@@ -14,6 +14,8 @@ import java.util.List;
 public class AiAgentProperties {
     private FilteringConfig filtering = new FilteringConfig();
     private SummarizationConfig summarization = new SummarizationConfig();
+    private PrioritizationConfig prioritization = new PrioritizationConfig();
+    private GroupingConfig grouping = new GroupingConfig();
 
     @Getter
     @Setter
@@ -32,7 +34,30 @@ public class AiAgentProperties {
         private String modelUrl;
     }
 
+    @Getter
+    @Setter
+    public static class PrioritizationConfig {
+        private List<String> highKeywords = new ArrayList<>();
+        private List<String> lowKeywords = new ArrayList<>();
+    }
+
+    @Getter
+    @Setter
+    public static class GroupingConfig {
+        private long windowMs;
+    }
+
     public enum AiProvider {
         MOCK, HUGGING_FACE, YANDEX_GPT
+    }
+
+    public enum Priority {
+        HIGH, MEDIUM, LOW;
+
+        public static Priority max(Priority a, Priority b) {
+            if (a == HIGH || b == HIGH) return HIGH;
+            if (a == MEDIUM || b == MEDIUM) return MEDIUM;
+            return LOW;
+        }
     }
 }

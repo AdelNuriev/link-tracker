@@ -30,7 +30,28 @@ ai-agent:
     ai-provider: ${AI_PROVIDER:MOCK}
     api-key: ${HUGGING_FACE_API_KEY:}
     model-url: "https://api-inference.huggingface.co/models/facebook/bart-large-cnn"
+  prioritization:
+    high-keywords:
+      - critical
+      - urgent
+      - breaking
+      - security
+      - critical
+      - срочно
+      - важно
+      - критический
+    low-keywords:
+      - minor
+      - typo
+      - chore
+      - docs
+      - мелкий
+      - опечатка
+      - документация
+  grouping:
+    window-ms: 30000
+    flush-interval-ms: 5000
 
 logging:
   level:
-    backend.academy.linktracker.aiagent: DEBUG
+    backend.academy.linktracker.ai: DEBUG
