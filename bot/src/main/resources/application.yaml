@@ -7,6 +7,23 @@ spring:
   config:
     import: optional:file:.env[.properties]
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+      base-path: /
+      path-mapping:
+        prometheus: metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: bot
+  server:
+    port: 8080
+
 app:
   telegram:
     url: https://api.telegram.org/bot

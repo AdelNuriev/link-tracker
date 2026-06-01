@@ -1,0 +1,21 @@
+sum(rate(api_requests_total{application="scrapper"}[5m])) by (source)
+
+sum(rate(http_server_requests_seconds_count{application="scrapper", status=~"5.."}[5m]))
+
+histogram_quantile(0.99, sum(rate(request_duration_ms_total_bucket{application="scrapper"}[5m])) by (le, scope))
+
+links_on_track_total{application="scrapper"}
+
+histogram_quantile(0.95, sum(rate(request_duration_ms_total_bucket{application="scrapper", scope="external_source"}[5m])) by (le, scope_type))
+
+sum(rate(command_requests_total{application="bot"}[5m])) by (command)
+
+sum(increase(sent_notification_total{application="bot"}[1h]))
+
+container_memory_usage_bytes{container_name!=""}
+
+histogram_quantile(0.5, sum(rate(command_duration_ms_total_bucket{application="bot"}[5m])) by (le, scope_type))
+
+histogram_quantile(0.95, sum(rate(command_duration_ms_total_bucket{application="bot"}[5m])) by (le, scope_type))
+
+histogram_quantile(0.99, sum(rate(command_duration_ms_total_bucket{application="bot"}[5m])) by (le, scope_type))

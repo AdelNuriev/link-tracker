@@ -27,6 +27,21 @@ spring:
     change-log:
       classpath: migrations/master.yaml
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+      base-path: /
+      path-mapping:
+        prometheus: metrics
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: scrapper
+
 app:
   database:
     provider: ${DB_PROVIDER:jpa}
